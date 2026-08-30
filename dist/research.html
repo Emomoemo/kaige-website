@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="My Research 页面。" />
+    <title>My Research | My Personal Website</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body data-page="research">
+    <header class="site-header">
+      <a class="brand" href="index.html" data-site-name>My Website</a>
+      <nav aria-label="Main navigation">
+        <a href="index.html" data-i18n="navHome">Home</a>
+        <a href="thoughts.html" data-i18n="navThoughts">Your Thoughts</a>
+        <a href="research.html" data-i18n="navResearch">My Research</a>
+        <a href="hobby.html" data-i18n="navHobby">My Hobby</a>
+      </nav>
+      <div class="header-tools">
+        <button class="theme-toggle" type="button" data-theme-toggle data-i18n="themeDark">暗色</button>
+        <div class="language-switch" aria-label="Language switch">
+          <button type="button" data-lang="zh">中文</button>
+          <span>/</span>
+          <button type="button" data-lang="en">English</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="subpage">
+      <section class="page-section first-section">
+        <div class="section-heading">
+          <p class="eyebrow" data-i18n="researchEyebrow">My Research</p>
+          <h1 data-i18n="researchTitle">Research will be added here.</h1>
+          <p data-i18n="researchIntro">
+            这里先不放具体内容。等你告诉我要展示哪些 research、图片、论文、实验结果或链接，我会按模块加进去。
+          </p>
+        </div>
+        <div class="placeholder-panel">
+          <p data-i18n="researchPlaceholder">Editable area: research projects, papers, experiments, figures, notes.</p>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <span>© <span id="year"></span> <span data-footer-name>你的名字</span></span>
+      <a href="index.html" data-i18n="backHome">Back home</a>
+    </footer>
+
+    <script src="config.js"></script>
+    <script src="script.js"></script>
+  </body>
+</html>

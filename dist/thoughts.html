@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Your Thoughts 讨论区。" />
+    <title>Your Thoughts | My Personal Website</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body data-page="thoughts">
+    <header class="site-header">
+      <a class="brand" href="index.html" data-site-name>My Website</a>
+      <nav aria-label="Main navigation">
+        <a href="index.html" data-i18n="navHome">Home</a>
+        <a href="thoughts.html" data-i18n="navThoughts">Your Thoughts</a>
+        <a href="research.html" data-i18n="navResearch">My Research</a>
+        <a href="hobby.html" data-i18n="navHobby">My Hobby</a>
+      </nav>
+      <div class="header-tools">
+        <button class="theme-toggle" type="button" data-theme-toggle data-i18n="themeDark">暗色</button>
+        <div class="language-switch" aria-label="Language switch">
+          <button type="button" data-lang="zh">中文</button>
+          <span>/</span>
+          <button type="button" data-lang="en">English</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="subpage">
+      <section class="page-section first-section thoughts-section">
+        <div class="section-heading">
+          <p class="eyebrow">Your Thoughts</p>
+          <h1 data-i18n="thoughtsTitle">Ask, discuss, and reply.</h1>
+          <p class="thoughts-intro-callout" data-i18n-html="thoughtsIntro">
+            所有访客都可以 post 问题和回复；登录用户可以点赞、取消点赞，以及举报。<strong>只有登录用户才能删除自己的评论。</strong>
+          </p>
+        </div>
+
+        <form class="search-form search-shell" id="thought-search-form" role="search">
+          <label>
+            <span data-i18n="searchLabel">Search keyword</span>
+            <input name="keyword" type="search" data-i18n-placeholder="searchPlaceholder" placeholder="Search a keyword..." />
+          </label>
+          <button class="button ghost" type="submit" data-i18n="searchButton">Search</button>
+        </form>
+
+        <div class="thoughts-layout">
+          <aside class="auth-panel" aria-label="用户账号">
+            <div class="current-user" id="current-user"></div>
+            <div class="auth-tabs" role="tablist" aria-label="注册或登录">
+              <button class="active" type="button" data-auth-tab="login" data-i18n="loginTab">Login</button>
+              <button type="button" data-auth-tab="register" data-i18n="registerTab">Register</button>
+            </div>
+
+            <form class="auth-form active" id="login-form">
+              <label>
+                <span data-i18n="usernameLabel">用户名</span>
+                <input name="username" autocomplete="username" maxlength="32" required />
+              </label>
+              <label>
+                <span data-i18n="passwordLabel">密码</span>
+                <input name="password" type="password" autocomplete="current-password" minlength="6" required />
+              </label>
+              <button class="button dark" type="submit" data-i18n="loginButton">登录</button>
+            </form>
+
+            <form class="auth-form" id="register-form">
+              <label>
+                <span data-i18n="registerUsernameLabel">唯一用户名 / 昵称</span>
+                <input name="username" autocomplete="username" maxlength="15" required />
+              </label>
+              <label>
+                <span data-i18n="passwordLabel">密码</span>
+                <input name="password" type="password" autocomplete="new-password" minlength="6" required />
+              </label>
+              <button class="button dark" type="submit" data-i18n="registerButton">注册</button>
+            </form>
+            <p class="auth-note" data-i18n="authNote">本站暂不支持找回密码功能，请牢记您的用户名以及密码。</p>
+          </aside>
+
+          <div class="discussion-panel">
+            <div class="composer-label">
+              <span data-i18n="composerEyebrow">Start a thread</span>
+              <strong data-i18n="composerTitle">Post a question</strong>
+            </div>
+            <form class="post-form" id="post-form">
+              <label>
+                <span data-i18n="questionTitleLabel">Question title</span>
+                <input name="title" maxlength="120" data-i18n-placeholder="questionTitlePlaceholder" placeholder="Write a clear question title" required />
+              </label>
+              <label class="category-select-label">
+                <span data-i18n="categoryLabel">Category</span>
+                <div class="category-picker" data-category-picker>
+                  <input type="hidden" name="category" data-category-value />
+                  <button class="category-picker-button" type="button" data-category-toggle aria-expanded="false">
+                    <span data-category-current data-i18n="categoryPlaceholder">Choose a category</span>
+                    <span class="category-picker-arrow" aria-hidden="true"></span>
+                  </button>
+                  <div class="category-picker-menu" data-category-menu>
+                    <button type="button" data-category-choice="" data-i18n="categoryPlaceholder">Choose a category</button>
+                    <button type="button" data-category-choice="acg" data-category-option="acg">动漫ACG</button>
+                    <button type="button" data-category-choice="games" data-category-option="games">游戏</button>
+                    <button type="button" data-category-choice="life" data-category-option="life">生活</button>
+                    <button type="button" data-category-choice="tech" data-category-option="tech">科技</button>
+                    <button type="button" data-category-choice="food" data-category-option="food">美食</button>
+                    <button type="button" data-category-choice="music" data-category-option="music">音乐</button>
+                    <button type="button" data-category-choice="movies" data-category-option="movies">影视</button>
+                    <button type="button" data-category-choice="general" data-category-option="general">综合</button>
+                    <button type="button" data-category-choice="admin" data-category-option="admin" data-admin-category hidden disabled>管理员发布</button>
+                  </div>
+                </div>
+              </label>
+              <label>
+                <span data-i18n="detailsLabel">Details</span>
+                <input type="hidden" name="body" data-rich-source />
+                <div
+                  class="rich-editor"
+                  contenteditable="true"
+                  role="textbox"
+                  aria-multiline="true"
+                  data-rich-editor
+                  data-rich-placeholder="detailsPlaceholder"
+                  data-placeholder="Describe your question or thought..."
+                ></div>
+              </label>
+              <div class="format-toolbar" aria-label="Text formatting">
+                <button type="button" data-format="bold" aria-label="Bold"><strong>B</strong></button>
+                <button type="button" data-format="italic" aria-label="Italic"><em>I</em></button>
+                <button type="button" data-format="underline" aria-label="Underline"><u>U</u></button>
+              </div>
+              <button class="button dark" type="submit" data-i18n="postQuestionButton">Post Question</button>
+            </form>
+
+            <div class="thread-list" id="thread-list" aria-live="polite"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <span>© <span id="year"></span> <span data-footer-name>你的名字</span></span>
+      <a href="index.html" data-i18n="backHome">Back home</a>
+    </footer>
+
+    <div class="toast-region" id="toast-region" aria-live="polite" aria-atomic="true"></div>
+
+    <div class="modal-backdrop hidden" id="report-modal" role="dialog" aria-modal="true" aria-labelledby="report-modal-title">
+      <form class="modal-card" id="report-form">
+        <h2 id="report-modal-title" data-i18n="reportModalTitle">Report content</h2>
+        <label>
+          <span data-i18n="reportReason">Please enter a report reason.</span>
+          <textarea name="reason" maxlength="300" rows="4" required></textarea>
+        </label>
+        <div class="modal-actions">
+          <button class="button ghost" type="button" id="report-cancel" data-i18n="cancelButton">Cancel</button>
+          <button class="button dark" type="submit" data-i18n="submitReport">Submit report</button>
+        </div>
+      </form>
+    </div>
+
+    <script src="config.js"></script>
+    <script src="script.js"></script>
+  </body>
+</html>

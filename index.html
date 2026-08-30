@@ -3,180 +3,79 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta
-      name="description"
-      content="个人学术研究与音乐作品网站，包含简介、research、B站演奏视频、PDF琴谱与评论区。"
-    />
-    <title>我的 Research & Music</title>
+    <meta name="description" content="个人主页：个人信息、research、hobby 和讨论区入口。" />
+    <title>Home | My Personal Website</title>
     <link rel="stylesheet" href="styles.css" />
   </head>
-  <body>
-    <header class="site-header" id="top">
-      <a class="brand" href="#top" aria-label="回到首页">Research & Music</a>
-      <nav aria-label="主导航">
-        <a href="#profile">个人信息</a>
-        <a href="#research">Research</a>
-        <a href="#music">音乐</a>
-        <a href="#comments">评论区</a>
+  <body data-page="home">
+    <header class="site-header">
+      <a class="brand" href="index.html" data-site-name>My Website</a>
+      <nav aria-label="Main navigation">
+        <a href="index.html" data-i18n="navHome">Home</a>
+        <a href="thoughts.html" data-i18n="navThoughts">Your Thoughts</a>
+        <a href="research.html" data-i18n="navResearch">My Research</a>
+        <a href="hobby.html" data-i18n="navHobby">My Hobby</a>
       </nav>
+      <div class="header-tools">
+        <button class="theme-toggle" type="button" data-theme-toggle data-i18n="themeDark">暗色</button>
+        <div class="language-switch" aria-label="Language switch">
+          <button type="button" data-lang="zh">中文</button>
+          <span>/</span>
+          <button type="button" data-lang="en">English</button>
+        </div>
+      </div>
     </header>
 
     <main>
-      <section class="hero">
-        <img src="public/hero-music-research.png" alt="钢琴、琴谱和研究笔记组成的工作桌面" />
-        <div class="hero-copy">
-          <p class="eyebrow">Personal Portfolio</p>
-          <h1>你好，我是你的名字</h1>
-          <p>
-            这里是我的个人网站：一半记录 research，一半收藏音乐创作、演奏视频与琴谱。
-            你可以把这句话替换成更像你的介绍。
+      <section class="home-section">
+        <div class="home-copy">
+          <p class="eyebrow" data-i18n="welcomeEyebrow">Welcome</p>
+          <h1 data-home-title>Welcome to my website.</h1>
+          <p data-home-intro>
+            This is a simple personal website designed for fun. Check out "Your Thoughts" section to post questions, discussions, and replies! You may also like or unlike posts, and report inappropriate content.
           </p>
-          <div class="hero-actions">
-            <a class="button primary" href="#music">看音乐作品</a>
-            <a class="button secondary" href="#research">看正在做的研究</a>
+        </div>
+
+        <section class="profile-strip" aria-labelledby="profile-title">
+          <div class="profile-identity">
+            <p class="eyebrow" data-i18n="profileEyebrow">Profile</p>
+            <h2 id="profile-title" data-profile-name>你的名字</h2>
+            <div class="profile-tag-stack" id="profile-tags" aria-label="Profile tags"></div>
           </div>
-        </div>
-      </section>
-
-      <section class="section two-column" id="profile">
-        <div>
-          <p class="section-kicker">About</p>
-          <h2>个人简介</h2>
-        </div>
-        <div class="prose">
-          <p>
-            我是你的名字，目前关注人工智能、医学图像分析、小目标检测，以及音乐表达之间的交叉灵感。
-            这个网站用于展示我的研究进展、个人项目、钢琴/器乐演奏视频和整理过的 PDF 琴谱。
-          </p>
-          <p>
-            你可以在 VS Code 中打开 <strong>index.html</strong>，搜索“你的名字”“B站视频链接”
-            等文字，把它们换成你的真实内容。
-          </p>
-          <div class="info-grid" aria-label="个人信息摘要">
-            <span>方向：AI / Medical Imaging / Music</span>
-            <span>所在地：可填写城市或学校</span>
-            <span>邮箱：your.email@example.com</span>
-            <span>B站：你的B站主页链接</span>
+          <div class="profile-content">
+            <p data-profile-bio>
+              这里放你的自我介绍。你可以写学校/方向/兴趣/目前正在做的事情。
+            </p>
+            <dl class="contact-list" id="contact-list"></dl>
           </div>
+        </section>
+
+        <div class="home-blocks" aria-label="Main sections">
+          <a class="entry-block" href="thoughts.html">
+            <span>01</span>
+            <strong>Your Thoughts</strong>
+            <small data-i18n="thoughtsBlock">注册后发问题、回复、点赞或取消点赞。</small>
+          </a>
+          <a class="entry-block" href="research.html">
+            <span>02</span>
+            <strong>My Research</strong>
+            <small data-i18n="researchBlock">研究内容先保留空位，之后按你的材料补充。</small>
+          </a>
+          <a class="entry-block" href="hobby.html">
+            <span>03</span>
+            <strong>My Hobby</strong>
+            <small data-i18n="hobbyBlock">Piano cover、composition、B站链接和琴谱。</small>
+          </a>
         </div>
-      </section>
-
-      <section class="section" id="research">
-        <div class="section-heading">
-          <p class="section-kicker">Research</p>
-          <h2>正在做的 Research</h2>
-          <p>把下面三项替换成你真实的项目标题、摘要、方法和进展。</p>
-        </div>
-        <div class="research-grid">
-          <article class="card">
-            <span class="tag">Ongoing</span>
-            <h3>小目标检测中的医学图像预处理</h3>
-            <p>
-              研究不同数据集、标注格式和图像切片策略对 YOLO 类模型训练效果的影响，
-              关注少样本与小病灶场景下的鲁棒性。
-            </p>
-          </article>
-          <article class="card">
-            <span class="tag">Experiment</span>
-            <h3>病灶分割到检测框的自动转换</h3>
-            <p>
-              将 segmentation mask 转换为检测任务可用的 bounding boxes，并比较阈值、
-              连通域与后处理方式对训练样本质量的影响。
-            </p>
-          </article>
-          <article class="card">
-            <span class="tag">Writing</span>
-            <h3>Research Notes & Paper Figures</h3>
-            <p>
-              整理实验可视化、公开方法对比图和论文插图，让研究过程更容易复现和展示。
-            </p>
-          </article>
-        </div>
-      </section>
-
-      <section class="section" id="music">
-        <div class="section-heading">
-          <p class="section-kicker">Music</p>
-          <h2>音乐作品与琴谱</h2>
-          <p>这里可以放你的 B站视频链接、演奏说明、PDF 琴谱下载链接或作品备注。</p>
-        </div>
-
-        <div class="music-layout">
-          <article class="feature-panel">
-            <h3>最新演奏视频</h3>
-            <p>
-              标题：这里填写视频标题。你可以把按钮链接改成你的 B站视频地址，例如
-              https://www.bilibili.com/video/...
-            </p>
-            <a class="button primary" href="https://www.bilibili.com" target="_blank" rel="noreferrer">
-              前往 B站视频
-            </a>
-          </article>
-
-          <div class="score-list" aria-label="PDF琴谱列表">
-            <a class="score-item" href="scores/example-score.pdf" target="_blank" rel="noreferrer">
-              <span>
-                <strong>示例琴谱 PDF</strong>
-                <small>请把 PDF 放入 scores 文件夹后修改这里的文件名</small>
-              </span>
-              <span class="download">PDF</span>
-            </a>
-            <a class="score-item" href="#" aria-disabled="true">
-              <span>
-                <strong>作品二：可填写曲名</strong>
-                <small>难度、编曲说明、演奏提示</small>
-              </span>
-              <span class="download">待补充</span>
-            </a>
-            <a class="score-item" href="#" aria-disabled="true">
-              <span>
-                <strong>作品三：可填写曲名</strong>
-                <small>可链接到 PDF、网盘、B站合集或乐谱页面</small>
-              </span>
-              <span class="download">待补充</span>
-            </a>
-          </div>
-        </div>
-      </section>
-
-      <section class="section comments-section" id="comments">
-        <div class="section-heading">
-          <p class="section-kicker">Guestbook</p>
-          <h2>评论区</h2>
-          <p>
-            访客可以留言、回复和点赞。上线连接数据库后，评论会被所有访客看到；本地直接打开时使用浏览器演示数据。
-          </p>
-        </div>
-
-        <form class="comment-form" id="comment-form">
-          <label>
-            昵称
-            <input name="name" type="text" maxlength="40" placeholder="你的昵称" required />
-          </label>
-          <label>
-            留言
-            <textarea name="message" maxlength="600" rows="4" placeholder="写下你的评论..." required></textarea>
-          </label>
-          <button class="button primary" type="submit">发布评论</button>
-        </form>
-
-        <div class="admin-bar">
-          <label>
-            管理员删除密码
-            <input id="admin-key" type="password" placeholder="上线后设置 ADMIN_DELETE_KEY" />
-          </label>
-          <span>只有输入正确密码后，删除按钮才会真正删除线上评论。</span>
-        </div>
-
-        <div class="comment-list" id="comment-list" aria-live="polite"></div>
       </section>
     </main>
 
     <footer>
-      <p>© <span id="year"></span> 你的名字. Research, music, and notes.</p>
-      <a href="#top">回到顶部</a>
+      <span>© <span id="year"></span> <span data-footer-name>你的名字</span></span>
+      <a href="index.html" data-i18n="backHome">Back home</a>
     </footer>
 
+    <script src="config.js"></script>
     <script src="script.js"></script>
   </body>
 </html>

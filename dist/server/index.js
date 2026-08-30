@@ -1,111 +1,453 @@
-const HTML = `<!doctype html>
-<html lang="zh-CN">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>我的 Research & Music</title>
-  <meta name="description" content="个人学术研究与音乐作品网站，包含简介、research、B站演奏视频、PDF琴谱与评论区。" />
-  <link rel="stylesheet" href="/styles.css" />
-</head>
-<body>
-  <header class="site-header" id="top">
-    <a class="brand" href="#top">Research & Music</a>
-    <nav aria-label="主导航"><a href="#profile">个人信息</a><a href="#research">Research</a><a href="#music">音乐</a><a href="#comments">评论区</a></nav>
-  </header>
-  <main>
-    <section class="hero">
-      <div class="hero-fallback" aria-hidden="true"></div>
-      <div class="hero-copy"><p class="eyebrow">Personal Portfolio</p><h1>你好，我是你的名字</h1><p>这里是我的个人网站：一半记录 research，一半收藏音乐创作、演奏视频与琴谱。你可以把这句话替换成更像你的介绍。</p><div class="hero-actions"><a class="button primary" href="#music">看音乐作品</a><a class="button secondary" href="#research">看正在做的研究</a></div></div>
-    </section>
-    <section class="section two-column" id="profile"><div><p class="section-kicker">About</p><h2>个人简介</h2></div><div class="prose"><p>我是你的名字，目前关注人工智能、医学图像分析、小目标检测，以及音乐表达之间的交叉灵感。这个网站用于展示我的研究进展、个人项目、钢琴/器乐演奏视频和整理过的 PDF 琴谱。</p><div class="info-grid"><span>方向：AI / Medical Imaging / Music</span><span>所在地：可填写城市或学校</span><span>邮箱：your.email@example.com</span><span>B站：你的B站主页链接</span></div></div></section>
-    <section class="section" id="research"><div class="section-heading"><p class="section-kicker">Research</p><h2>正在做的 Research</h2><p>把下面三项替换成你真实的项目标题、摘要、方法和进展。</p></div><div class="research-grid"><article class="card"><span class="tag">Ongoing</span><h3>小目标检测中的医学图像预处理</h3><p>研究不同数据集、标注格式和图像切片策略对 YOLO 类模型训练效果的影响。</p></article><article class="card"><span class="tag">Experiment</span><h3>病灶分割到检测框的自动转换</h3><p>将 segmentation mask 转换为检测任务可用的 bounding boxes，并比较后处理方式。</p></article><article class="card"><span class="tag">Writing</span><h3>Research Notes & Paper Figures</h3><p>整理实验可视化、公开方法对比图和论文插图。</p></article></div></section>
-    <section class="section" id="music"><div class="section-heading"><p class="section-kicker">Music</p><h2>音乐作品与琴谱</h2><p>这里可以放你的 B站视频链接、演奏说明、PDF 琴谱下载链接或作品备注。</p></div><div class="music-layout"><article class="feature-panel"><h3>最新演奏视频</h3><p>标题：这里填写视频标题。你可以把按钮链接改成你的 B站视频地址。</p><a class="button primary" href="https://www.bilibili.com" target="_blank" rel="noreferrer">前往 B站视频</a></article><div class="score-list"><a class="score-item" href="#"><span><strong>示例琴谱 PDF</strong><small>请把 PDF 放入 scores 文件夹后修改这里的文件名</small></span><span class="download">PDF</span></a><a class="score-item" href="#"><span><strong>作品二：可填写曲名</strong><small>难度、编曲说明、演奏提示</small></span><span class="download">待补充</span></a></div></div></section>
-    <section class="section comments-section" id="comments"><div class="section-heading"><p class="section-kicker">Guestbook</p><h2>评论区</h2><p>访客可以留言、回复和点赞；你可以输入管理员删除密码删除评论。</p></div><form class="comment-form" id="comment-form"><label>昵称<input name="name" maxlength="40" placeholder="你的昵称" required /></label><label>留言<textarea name="message" maxlength="600" rows="4" placeholder="写下你的评论..." required></textarea></label><button class="button primary" type="submit">发布评论</button></form><div class="admin-bar"><label>管理员删除密码<input id="admin-key" type="password" placeholder="ADMIN_DELETE_KEY" /></label><span>上线后在环境变量中设置。</span></div><div class="comment-list" id="comment-list"></div></section>
-  </main>
-  <footer><p>© <span id="year"></span> 你的名字. Research, music, and notes.</p><a href="#top">回到顶部</a></footer>
-  <script src="/script.js"></script>
-</body>
-</html>`;
+/*
+  Deployment backend for the future online version.
+  Local editing source remains: index.html, styles.css, config.js, script.js.
+*/
 
-const CSS = `:root{--ink:#151716;--muted:#5f665f;--paper:#fbf8f0;--surface:#fff;--line:#ded7c8;--teal:#1f6f68;--teal-deep:#134b47;--brass:#b68a45;--rose:#a65345;--shadow:0 18px 45px rgba(42,36,26,.14)}*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;color:var(--ink);background:var(--paper);font-family:"Microsoft YaHei","PingFang SC","Noto Sans SC",Arial,sans-serif;line-height:1.65}a{color:inherit}.site-header{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:24px;padding:16px clamp(18px,4vw,56px);background:rgba(251,248,240,.88);border-bottom:1px solid rgba(222,215,200,.8);backdrop-filter:blur(14px)}.brand{font-family:Georgia,serif;font-size:21px;font-weight:700;text-decoration:none}nav{display:flex;flex-wrap:wrap;gap:12px}nav a{color:var(--muted);font-size:14px;text-decoration:none}.hero{position:relative;min-height:calc(100vh - 70px);display:grid;align-items:end;overflow:hidden;background:#17140f}.hero-fallback{position:absolute;inset:0;background:linear-gradient(90deg,rgba(16,15,12,.74),rgba(16,15,12,.25)),radial-gradient(circle at 75% 55%,#d8c18d 0 4%,transparent 25%),repeating-linear-gradient(100deg,#111 0 14px,#f7eed9 15px 23px,#111 24px 31px)}.hero-copy{position:relative;z-index:1;width:min(760px,calc(100% - 36px));margin:0 0 clamp(36px,8vw,86px) clamp(18px,7vw,92px);color:#fffaf0}.eyebrow,.section-kicker{margin:0 0 10px;color:var(--brass);font-size:13px;font-weight:800;text-transform:uppercase}.hero h1,.section h2{margin:0;font-family:Georgia,serif;line-height:1.08}.hero h1{max-width:680px;font-size:clamp(42px,8vw,88px)}.hero p:not(.eyebrow){max-width:620px;margin:20px 0 0;color:rgba(255,250,240,.9);font-size:18px}.hero-actions,.comment-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}.button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 18px;border:1px solid transparent;border-radius:6px;font-weight:700;text-decoration:none;cursor:pointer}.button.primary{color:white;background:var(--teal)}.button.secondary{color:#fffaf0;border-color:rgba(255,250,240,.58);background:rgba(255,255,255,.08)}.section{padding:clamp(56px,8vw,96px) clamp(18px,5vw,72px)}.two-column{display:grid;grid-template-columns:minmax(180px,.75fr) minmax(0,1.35fr);gap:clamp(28px,6vw,80px)}.section h2{font-size:clamp(30px,5vw,54px)}.section-heading{max-width:780px;margin-bottom:30px}.section-heading p:last-child,.card p,.feature-panel p,.score-item small,.admin-bar span,.comment-time{color:var(--muted)}.info-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:22px}.info-grid span,.tag,.admin-bar{border:1px solid var(--line);border-radius:6px;background:rgba(255,255,255,.56)}.info-grid span{padding:12px 14px}.research-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}.card,.feature-panel,.comment-form,.comment{border:1px solid var(--line);border-radius:8px;background:var(--surface);box-shadow:var(--shadow)}.card{padding:24px}.tag{display:inline-flex;padding:4px 9px;color:var(--teal-deep);font-size:12px;font-weight:800}.card h3,.feature-panel h3{margin:18px 0 10px;font-size:21px}.music-layout{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:18px}.feature-panel{padding:28px;background:linear-gradient(135deg,#fff,#eef5f1)}.score-list{display:grid;gap:12px}.score-item{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px;border:1px solid var(--line);border-radius:8px;background:rgba(255,255,255,.72);text-decoration:none}.score-item small,.score-item strong{display:block}.download{color:var(--rose);font-weight:800}.comments-section{background:#f4efe3}.comment-form{display:grid;gap:16px;max-width:780px;padding:22px}label{display:grid;gap:7px;color:#2c332e;font-weight:700}input,textarea{width:100%;border:1px solid var(--line);border-radius:6px;padding:12px 13px;color:var(--ink);background:white;font:inherit}.admin-bar{display:grid;grid-template-columns:minmax(220px,360px) minmax(0,1fr);align-items:end;gap:16px;max-width:920px;margin:18px 0 24px;padding:16px}.comment-list{display:grid;gap:14px;max-width:920px}.comment{padding:18px}.comment.reply{margin-left:34px;box-shadow:none}.comment-header{display:flex;justify-content:space-between;gap:12px}.comment-author{font-weight:800}.comment-body{margin:10px 0 0;white-space:pre-wrap}.comment-actions button{border:1px solid var(--line);border-radius:6px;padding:7px 10px;background:#fff;cursor:pointer}.reply-form{display:grid;gap:10px;margin-top:12px}.empty{color:var(--muted);padding:18px 0}footer{display:flex;justify-content:space-between;gap:20px;padding:28px clamp(18px,5vw,72px);color:#fffaf0;background:#17211f}@media(max-width:820px){.site-header,footer{align-items:flex-start;flex-direction:column}.hero{min-height:720px}.two-column,.research-grid,.music-layout,.admin-bar,.info-grid{grid-template-columns:1fr}.comment.reply{margin-left:16px}}`;
+const ADMIN_ACCOUNT = {
+  id: "admin-emotional",
+  username: "Emot1onal",
+  usernameKey: "emot1onal",
+  salt: "admin-emotional-v1",
+  passwordHash: "98dce1d637d216eb2844bb02146484a8ec55e89081d2cad4531287c366abf5e2",
+};
+const AUTO_DELETE_REPORT_LIMIT = 10;
+const USERNAME_MAX_LENGTH = 15;
+const THREAD_CATEGORIES = new Set(["acg", "games", "life", "tech", "food", "music", "movies", "general", "admin"]);
+const ADMIN_THREAD_CATEGORY = "admin";
 
-const JS = `const API_BASE="/api/comments";const state={comments:[]};const listEl=document.querySelector("#comment-list");const formEl=document.querySelector("#comment-form");const adminKeyEl=document.querySelector("#admin-key");document.querySelector("#year").textContent=new Date().getFullYear();function escapeHtml(value){return value.replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;","\\"":"&quot;","'":"&#039;"}[char]))}function formatTime(value){return new Intl.DateTimeFormat("zh-CN",{dateStyle:"medium",timeStyle:"short"}).format(new Date(value))}async function api(path="",options={}){const response=await fetch(API_BASE+path,{headers:{"Content-Type":"application/json",...(options.headers||{})},...options});if(!response.ok)throw new Error("Request failed");return response.json()}async function loadComments(){const data=await api();state.comments=data.comments;renderComments()}async function createComment({name,message,parentId=null}){await api("",{method:"POST",body:JSON.stringify({name,message,parentId})});await loadComments()}async function likeComment(id){await api("/"+id+"/like",{method:"POST"});await loadComments()}async function deleteComment(id){const adminKey=adminKeyEl.value.trim();if(!adminKey){alert("请输入管理员删除密码。");return}await api("/"+id,{method:"DELETE",headers:{"X-Admin-Key":adminKey}});await loadComments()}function renderComment(comment,replies=[]){return \`<article class="comment \${comment.parentId?"reply":""}"><div class="comment-header"><div><div class="comment-author">\${escapeHtml(comment.name)}</div><div class="comment-time">\${formatTime(comment.createdAt)}</div></div></div><p class="comment-body">\${escapeHtml(comment.message)}</p><div class="comment-actions"><button type="button" data-action="like" data-id="\${comment.id}">点赞 \${comment.likes}</button>\${comment.parentId?"":\`<button type="button" data-action="reply" data-id="\${comment.id}">回复</button>\`}<button type="button" data-action="delete" data-id="\${comment.id}">删除</button></div><div data-reply-box="\${comment.id}"></div></article>\${replies.map(reply=>renderComment(reply)).join("")}\`}function renderComments(){const roots=state.comments.filter(item=>!item.parentId);if(!roots.length){listEl.innerHTML='<p class="empty">还没有评论，欢迎写下第一条留言。</p>';return}listEl.innerHTML=roots.map(comment=>{const replies=state.comments.filter(item=>item.parentId===comment.id).sort((a,b)=>new Date(a.createdAt)-new Date(b.createdAt));return renderComment(comment,replies)}).join("")}formEl.addEventListener("submit",async event=>{event.preventDefault();const formData=new FormData(formEl);await createComment({name:formData.get("name").trim(),message:formData.get("message").trim()});formEl.reset()});listEl.addEventListener("click",async event=>{const button=event.target.closest("button[data-action]");if(!button)return;const{action,id}=button.dataset;if(action==="like")await likeComment(id);if(action==="delete")await deleteComment(id);if(action==="reply"){const target=listEl.querySelector(\`[data-reply-box="\${id}"]\`);target.innerHTML=\`<form class="reply-form" data-parent-id="\${id}"><input name="name" maxlength="40" placeholder="你的昵称" required /><textarea name="message" maxlength="600" rows="3" placeholder="回复内容..." required></textarea><button class="button primary" type="submit">发布回复</button></form>\`}});listEl.addEventListener("submit",async event=>{const replyForm=event.target.closest(".reply-form");if(!replyForm)return;event.preventDefault();const formData=new FormData(replyForm);await createComment({parentId:replyForm.dataset.parentId,name:formData.get("name").trim(),message:formData.get("message").trim()})});loadComments().catch(()=>{listEl.innerHTML='<p class="empty">评论服务暂时不可用，请稍后再试。</p>'});`;
+function adminAccount(env = {}) {
+  return {
+    ...ADMIN_ACCOUNT,
+    salt: env.ADMIN_PASSWORD_SALT || ADMIN_ACCOUNT.salt,
+    passwordHash: env.ADMIN_PASSWORD_HASH || ADMIN_ACCOUNT.passwordHash,
+  };
+}
 
-function json(data, status = 200) {
+function json(data, status = 200, headers = {}) {
   return new Response(JSON.stringify(data), {
     status,
-    headers: { "Content-Type": "application/json; charset=utf-8" },
+    headers: { "Content-Type": "application/json; charset=utf-8", ...headers },
   });
 }
 
-function text(body, contentType) {
-  return new Response(body, {
-    headers: { "Content-Type": contentType },
-  });
+async function staticAsset(request, env) {
+  if (!env.ASSETS) return null;
+  const url = new URL(request.url);
+  const assetPath = url.pathname === "/" ? "/index.html" : url.pathname;
+  const assetRequest = new Request(new URL(assetPath, url.origin), request);
+  const response = await env.ASSETS.fetch(assetRequest);
+  return response.status === 404 ? null : response;
+}
+
+function cookie(request, name) {
+  const raw = request.headers.get("Cookie") || "";
+  return raw
+    .split(";")
+    .map((part) => part.trim())
+    .find((part) => part.startsWith(`${name}=`))
+    ?.slice(name.length + 1) || "";
+}
+
+function normalizeUsername(username) {
+  return String(username || "").trim().replace(/\s+/g, "_");
+}
+
+function usernameKey(username) {
+  return normalizeUsername(username).toLowerCase();
+}
+
+function normalizeThreadCategory(category) {
+  const clean = String(category || "").trim();
+  return THREAD_CATEGORIES.has(clean) ? clean : "";
+}
+
+async function hashPassword(password, salt) {
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveBits"]);
+  const buffer = await crypto.subtle.deriveBits(
+    { name: "PBKDF2", salt: new TextEncoder().encode(salt), iterations: 120000, hash: "SHA-256" },
+    key,
+    256
+  );
+  return Array.from(new Uint8Array(buffer), (byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 
 async function ensureSchema(db) {
   await db.batch([
-    db.prepare("CREATE TABLE IF NOT EXISTS comments (id TEXT PRIMARY KEY, parent_id TEXT, name TEXT NOT NULL, message TEXT NOT NULL, likes INTEGER NOT NULL DEFAULT 0, deleted INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL)"),
-    db.prepare("CREATE INDEX IF NOT EXISTS idx_comments_parent_id ON comments(parent_id)"),
-    db.prepare("CREATE INDEX IF NOT EXISTS idx_comments_created_at ON comments(created_at)"),
+    db.prepare("CREATE TABLE IF NOT EXISTS users (id TEXT PRIMARY KEY, username TEXT NOT NULL, username_key TEXT NOT NULL UNIQUE, password_salt TEXT NOT NULL, password_hash TEXT NOT NULL, banned INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL)"),
+    db.prepare("CREATE TABLE IF NOT EXISTS sessions (token TEXT PRIMARY KEY, user_id TEXT NOT NULL, created_at TEXT NOT NULL, expires_at TEXT NOT NULL)"),
+    db.prepare("CREATE TABLE IF NOT EXISTS thoughts (id TEXT PRIMARY KEY, parent_id TEXT, type TEXT NOT NULL, title TEXT NOT NULL DEFAULT '', body TEXT NOT NULL, category TEXT NOT NULL DEFAULT 'general', author_id TEXT NOT NULL, deleted INTEGER NOT NULL DEFAULT 0, pinned INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL)"),
+    db.prepare("CREATE TABLE IF NOT EXISTS thought_likes (thought_id TEXT NOT NULL, user_id TEXT NOT NULL, created_at TEXT NOT NULL, PRIMARY KEY (thought_id, user_id))"),
+    db.prepare("CREATE TABLE IF NOT EXISTS thought_reports (id TEXT PRIMARY KEY, thought_id TEXT NOT NULL, reporter_id TEXT NOT NULL, reason TEXT NOT NULL, resolved INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL, UNIQUE(thought_id, reporter_id))"),
+    db.prepare("CREATE TABLE IF NOT EXISTS thought_report_counts (thought_id TEXT PRIMARY KEY, count INTEGER NOT NULL DEFAULT 0, updated_at TEXT NOT NULL)"),
+    db.prepare("CREATE TABLE IF NOT EXISTS thought_reporters (thought_id TEXT NOT NULL, reporter_id TEXT NOT NULL, created_at TEXT NOT NULL, PRIMARY KEY (thought_id, reporter_id))"),
+    db.prepare("CREATE TABLE IF NOT EXISTS rate_limits (id TEXT PRIMARY KEY, actor_key TEXT NOT NULL, action TEXT NOT NULL, created_at INTEGER NOT NULL)"),
+    db.prepare("CREATE INDEX IF NOT EXISTS idx_sessions_expires_at ON sessions(expires_at)"),
+    db.prepare("CREATE INDEX IF NOT EXISTS idx_thoughts_parent_id ON thoughts(parent_id)"),
+    db.prepare("CREATE INDEX IF NOT EXISTS idx_thoughts_created_at ON thoughts(created_at)"),
+    db.prepare("CREATE INDEX IF NOT EXISTS idx_thought_reports_resolved ON thought_reports(resolved)"),
+    db.prepare("CREATE INDEX IF NOT EXISTS idx_thought_report_counts_count ON thought_report_counts(count)"),
+    db.prepare("CREATE INDEX IF NOT EXISTS idx_rate_limits_actor_action ON rate_limits(actor_key, action, created_at)"),
   ]);
+  await db.prepare("ALTER TABLE users ADD COLUMN banned INTEGER NOT NULL DEFAULT 0").run().catch(() => null);
+  await db.prepare("ALTER TABLE thoughts ADD COLUMN pinned INTEGER NOT NULL DEFAULT 0").run().catch(() => null);
+  await db.prepare("ALTER TABLE thoughts ADD COLUMN category TEXT NOT NULL DEFAULT 'general'").run().catch(() => null);
+  await db.prepare("INSERT OR IGNORE INTO thought_report_counts (thought_id, count, updated_at) SELECT thought_id, COUNT(*), MAX(created_at) FROM thought_reports GROUP BY thought_id").run().catch(() => null);
+  await db.prepare("INSERT OR IGNORE INTO thought_reporters (thought_id, reporter_id, created_at) SELECT thought_id, reporter_id, MIN(created_at) FROM thought_reports GROUP BY thought_id, reporter_id").run().catch(() => null);
 }
 
-async function listComments(env) {
+async function currentUser(request, env) {
   await ensureSchema(env.DB);
-  const result = await env.DB.prepare(
-    "SELECT id, parent_id AS parentId, name, message, likes, created_at AS createdAt FROM comments WHERE deleted = 0 ORDER BY datetime(created_at) DESC"
-  ).all();
-  return json({ comments: result.results || [] });
+  await ensureAdminUser(env);
+  const account = adminAccount(env);
+  const token = cookie(request, "thought_session");
+  if (!token) return null;
+  const user = await env.DB.prepare(
+    "SELECT users.id, users.username, users.banned FROM sessions JOIN users ON users.id = sessions.user_id WHERE sessions.token = ? AND datetime(sessions.expires_at) > datetime('now')"
+  ).bind(token).first();
+  return user ? { ...user, isAdmin: usernameKey(user.username) === account.usernameKey } : null;
 }
 
-function cleanText(value, maxLength) {
-  return String(value || "").trim().slice(0, maxLength);
+function actorKey(request, user) {
+  return user?.id || request.headers.get("CF-Connecting-IP") || "anonymous";
 }
 
-async function createComment(request, env) {
+async function ensureAnonymousUser(env) {
   await ensureSchema(env.DB);
+  const id = "anonymous-user";
+  const existing = await env.DB.prepare("SELECT id FROM users WHERE id = ?").bind(id).first();
+  if (!existing) {
+    await env.DB.prepare("INSERT INTO users (id, username, username_key, password_salt, password_hash, banned, created_at) VALUES (?, ?, ?, ?, ?, 0, ?)")
+      .bind(id, "Anonymous User", "anonymous-user", "disabled", "disabled", new Date().toISOString())
+      .run();
+  }
+  return { id, username: "Anonymous User", banned: 0, isAnonymous: true };
+}
+
+async function enforceRateLimit(request, env, action, limit, windowMs, user = null) {
+  await ensureSchema(env.DB);
+  const now = Date.now();
+  const since = now - windowMs;
+  const key = actorKey(request, user);
+  await env.DB.prepare("DELETE FROM rate_limits WHERE created_at < ?").bind(since).run();
+  const row = await env.DB.prepare("SELECT COUNT(*) AS count FROM rate_limits WHERE actor_key = ? AND action = ? AND created_at >= ?")
+    .bind(key, action, since)
+    .first();
+  if ((row?.count || 0) >= limit) return false;
+  await env.DB.prepare("INSERT INTO rate_limits (id, actor_key, action, created_at) VALUES (?, ?, ?, ?)")
+    .bind(crypto.randomUUID(), key, action, now)
+    .run();
+  return true;
+}
+
+async function ensureAdminUser(env) {
+  await ensureSchema(env.DB);
+  const account = adminAccount(env);
+  const existing = await env.DB.prepare("SELECT id FROM users WHERE username_key = ?").bind(account.usernameKey).first();
+  if (existing) {
+    await env.DB.prepare("UPDATE users SET id = ?, username = ?, password_salt = ?, password_hash = ?, banned = 0 WHERE username_key = ?")
+      .bind(account.id, account.username, account.salt, account.passwordHash, account.usernameKey)
+      .run();
+    await env.DB.prepare("UPDATE thoughts SET author_id = ? WHERE author_id = ?").bind(account.id, existing.id).run();
+    await env.DB.prepare("UPDATE thought_reports SET reporter_id = ? WHERE reporter_id = ?").bind(account.id, existing.id).run();
+    await env.DB.prepare("UPDATE sessions SET user_id = ? WHERE user_id = ?").bind(account.id, existing.id).run();
+    return;
+  }
+  await env.DB.prepare("INSERT INTO users (id, username, username_key, password_salt, password_hash, banned, created_at) VALUES (?, ?, ?, ?, ?, 0, ?)")
+    .bind(account.id, account.username, account.usernameKey, account.salt, account.passwordHash, new Date().toISOString())
+    .run();
+}
+
+async function isAdmin(request, env) {
+  const user = await currentUser(request, env);
+  return Boolean(user?.isAdmin && !user.banned);
+}
+
+async function createSession(env, user) {
+  const token = crypto.randomUUID();
+  const now = new Date();
+  const expires = new Date(now.getTime() + 1000 * 60 * 60 * 24 * 30);
+  await env.DB.prepare("INSERT INTO sessions (token, user_id, created_at, expires_at) VALUES (?, ?, ?, ?)")
+    .bind(token, user.id, now.toISOString(), expires.toISOString())
+    .run();
+  return `thought_session=${token}; Path=/; HttpOnly; SameSite=Lax; Secure; Max-Age=${60 * 60 * 24 * 30}`;
+}
+
+async function register(request, env) {
+  await ensureSchema(env.DB);
+  await ensureAdminUser(env);
+  if (!(await enforceRateLimit(request, env, "register", 4, 60 * 1000))) return json({ error: "操作太频繁了，请稍后再试。" }, 429);
   const body = await request.json().catch(() => ({}));
-  const id = crypto.randomUUID();
-  const parentId = cleanText(body.parentId, 80) || null;
-  const name = cleanText(body.name, 40);
-  const message = cleanText(body.message, 600);
-  if (!name || !message) return json({ error: "Name and message are required." }, 400);
-  await env.DB.prepare(
-    "INSERT INTO comments (id, parent_id, name, message, likes, deleted, created_at) VALUES (?, ?, ?, ?, 0, 0, ?)"
-  ).bind(id, parentId, name, message, new Date().toISOString()).run();
-  return json({ ok: true, id }, 201);
+  const username = normalizeUsername(body.username);
+  const password = String(body.password || "");
+  if (username.length < 2) return json({ error: "用户名至少需要 2 个字符。" }, 400);
+  if (username.length > USERNAME_MAX_LENGTH) return json({ error: "用户名不能超过 15 个字符。" }, 400);
+  if (password.length < 6) return json({ error: "密码至少需要 6 位。" }, 400);
+  const salt = crypto.randomUUID();
+  const user = { id: crypto.randomUUID(), username };
+  try {
+    await env.DB.prepare("INSERT INTO users (id, username, username_key, password_salt, password_hash, banned, created_at) VALUES (?, ?, ?, ?, ?, 0, ?)")
+      .bind(user.id, username, username.toLowerCase(), salt, await hashPassword(password, salt), new Date().toISOString())
+      .run();
+  } catch {
+    return json({ error: "这个用户名已经被注册。" }, 409);
+  }
+  return json({ ok: true, user }, 201);
 }
 
-async function likeComment(env, id) {
+async function login(request, env) {
   await ensureSchema(env.DB);
-  await env.DB.prepare("UPDATE comments SET likes = likes + 1 WHERE id = ? AND deleted = 0").bind(id).run();
+  await ensureAdminUser(env);
+  const account = adminAccount(env);
+  if (!(await enforceRateLimit(request, env, "login", 8, 60 * 1000))) return json({ error: "操作太频繁了，请稍后再试。" }, 429);
+  const body = await request.json().catch(() => ({}));
+  const usernameKey = normalizeUsername(body.username).toLowerCase();
+  const user = await env.DB.prepare("SELECT id, username, password_salt, password_hash, banned FROM users WHERE username_key = ?").bind(usernameKey).first();
+  if (!user) return json({ error: "用户名或密码不正确。" }, 401);
+  if (user.banned) return json({ error: "您已被封禁，请联系管理员。" }, 403);
+  const passwordHash = await hashPassword(String(body.password || ""), user.password_salt);
+  if (passwordHash !== user.password_hash) return json({ error: "用户名或密码不正确。" }, 401);
+  return json({ user: { id: user.id, username: user.username, isAdmin: usernameKey(user.username) === account.usernameKey } }, 200, { "Set-Cookie": await createSession(env, user) });
+}
+
+async function listThoughts(request, env) {
+  await ensureSchema(env.DB);
+  const rows = await env.DB.prepare(
+    "SELECT thoughts.id, thoughts.parent_id AS parentId, thoughts.type, thoughts.title, thoughts.body, thoughts.category, thoughts.author_id AS authorId, users.username, thoughts.pinned, thoughts.created_at AS createdAt, GROUP_CONCAT(thought_likes.user_id) AS likeUsers FROM thoughts JOIN users ON users.id = thoughts.author_id LEFT JOIN thought_likes ON thought_likes.thought_id = thoughts.id WHERE thoughts.deleted = 0 GROUP BY thoughts.id ORDER BY datetime(thoughts.created_at) DESC"
+  ).all();
+  return json({
+    thoughts: (rows.results || []).map((row) => ({
+      id: row.id,
+      parentId: row.parentId,
+      type: row.type,
+      title: row.title,
+      body: row.body,
+      category: normalizeThreadCategory(row.category) || "general",
+      authorId: row.authorId,
+      username: row.username,
+      isAnonymous: row.authorId === "anonymous-user",
+      pinned: Boolean(row.pinned),
+      createdAt: row.createdAt,
+      likes: row.likeUsers ? row.likeUsers.split(",") : [],
+    })),
+  });
+}
+
+async function createThought(request, env) {
+  let user = await currentUser(request, env);
+  if (!user) user = await ensureAnonymousUser(env);
+  if (user.banned) return json({ error: "您已被封禁，请联系管理员。" }, 403);
+  if (!(await enforceRateLimit(request, env, "post", 10, 60 * 1000, user.isAnonymous ? null : user))) return json({ error: "操作太频繁了，请稍后再试。" }, 429);
+  const body = await request.json().catch(() => ({}));
+  const parentId = String(body.parentId || "").trim() || null;
+  const type = parentId ? "reply" : "question";
+  const title = type === "question" ? String(body.title || "").trim().slice(0, 120) : "";
+  const content = String(body.body || "").trim().slice(0, 1600);
+  const category = type === "question" ? normalizeThreadCategory(body.category) : "";
+  if (type === "question" && !category) return json({ error: "请选择一个分类。" }, 400);
+  if (category === ADMIN_THREAD_CATEGORY && !user.isAdmin) return json({ error: "只有管理员可以发布管理员标签。" }, 403);
+  if (!content || (type === "question" && !title)) return json({ error: "请填写标题和内容。" }, 400);
+  if (parentId) {
+    const parent = await env.DB.prepare("SELECT id FROM thoughts WHERE id = ? AND deleted = 0").bind(parentId).first();
+    if (!parent) return json({ error: "被回复的内容不存在。" }, 404);
+  }
+  const id = crypto.randomUUID();
+  const createdAt = new Date().toISOString();
+  await env.DB.prepare("INSERT INTO thoughts (id, parent_id, type, title, body, category, author_id, deleted, pinned, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, 0, 0, ?)")
+    .bind(id, parentId, type, title, content, category, user.id, createdAt)
+    .run();
+  return json({
+    ok: true,
+    thought: {
+      id,
+      parentId,
+      type,
+      title,
+      body: content,
+      category: category || "general",
+      authorId: user.id,
+      username: user.username,
+      isAnonymous: user.isAnonymous,
+      pinned: false,
+      likes: [],
+      createdAt,
+    },
+  }, 201);
+}
+
+async function toggleLike(request, env, id) {
+  const user = await currentUser(request, env);
+  if (!user) return json({ error: "请先登录。" }, 401);
+  if (user.banned) return json({ error: "您已被封禁，请联系管理员。" }, 403);
+  const existing = await env.DB.prepare("SELECT thought_id FROM thought_likes WHERE thought_id = ? AND user_id = ?").bind(id, user.id).first();
+  if (existing) {
+    await env.DB.prepare("DELETE FROM thought_likes WHERE thought_id = ? AND user_id = ?").bind(id, user.id).run();
+  } else {
+    await env.DB.prepare("INSERT INTO thought_likes (thought_id, user_id, created_at) VALUES (?, ?, ?)").bind(id, user.id, new Date().toISOString()).run();
+  }
   return json({ ok: true });
 }
 
-async function deleteComment(request, env, id) {
-  const adminKey = env.ADMIN_DELETE_KEY;
-  if (!adminKey || request.headers.get("X-Admin-Key") !== adminKey) {
-    return json({ error: "Unauthorized." }, 401);
+async function reportThought(request, env, id) {
+  const user = await currentUser(request, env);
+  if (!user) return json({ error: "请先注册或登录后再举报。" }, 401);
+  if (user.banned) return json({ error: "您已被封禁，请联系管理员。" }, 403);
+  if (!(await enforceRateLimit(request, env, "report", 10, 60 * 1000, user))) return json({ error: "操作太频繁了，请稍后再试。" }, 429);
+  const body = await request.json().catch(() => ({}));
+  const reason = String(body.reason || "").trim().slice(0, 300);
+  if (!reason) return json({ error: "请填写举报原因。" }, 400);
+  const thought = await env.DB.prepare("SELECT id FROM thoughts WHERE id = ? AND deleted = 0").bind(id).first();
+  if (!thought) return json({ error: "内容不存在。" }, 404);
+  const reporterId = user.id;
+  try {
+    await env.DB.prepare("INSERT INTO thought_reporters (thought_id, reporter_id, created_at) VALUES (?, ?, ?)")
+      .bind(id, reporterId, new Date().toISOString())
+      .run();
+    await env.DB.prepare("INSERT INTO thought_reports (id, thought_id, reporter_id, reason, resolved, created_at) VALUES (?, ?, ?, ?, 0, ?)")
+      .bind(crypto.randomUUID(), id, reporterId, reason, new Date().toISOString())
+      .run();
+  } catch {
+    return json({ error: "你已经举报过这条内容。" }, 409);
   }
+  await env.DB.prepare(
+    "INSERT INTO thought_report_counts (thought_id, count, updated_at) VALUES (?, 1, ?) ON CONFLICT(thought_id) DO UPDATE SET count = count + 1, updated_at = excluded.updated_at"
+  ).bind(id, new Date().toISOString()).run();
+  await compactReportLogs(env);
+  const row = await env.DB.prepare("SELECT count FROM thought_report_counts WHERE thought_id = ?").bind(id).first();
+  const count = row?.count || 0;
+  if (count > AUTO_DELETE_REPORT_LIMIT) {
+    await env.DB.prepare(
+      "WITH RECURSIVE descendants(id) AS (SELECT id FROM thoughts WHERE id = ? UNION ALL SELECT thoughts.id FROM thoughts JOIN descendants ON thoughts.parent_id = descendants.id) UPDATE thoughts SET deleted = 1 WHERE id IN (SELECT id FROM descendants)"
+    ).bind(id).run();
+  }
+  return json({ ok: true, count, autoDeleted: count > AUTO_DELETE_REPORT_LIMIT }, 201);
+}
+
+async function compactReportLogs(env) {
+  const row = await env.DB.prepare("SELECT COUNT(*) AS count FROM thought_reports WHERE resolved = 0").first();
+  if ((row?.count || 0) <= 200) return;
+  await env.DB.prepare(
+    "UPDATE thought_reports SET resolved = 1 WHERE id IN (SELECT id FROM thought_reports WHERE resolved = 0 ORDER BY datetime(created_at) ASC LIMIT 50)"
+  ).run();
+}
+
+async function deleteThought(request, env, id) {
+  const user = await currentUser(request, env);
+  if (!user) return json({ error: "请先登录。" }, 401);
+  const ownThought = user.isAdmin
+    ? await env.DB.prepare("SELECT id FROM thoughts WHERE id = ? AND deleted = 0").bind(id).first()
+    : await env.DB.prepare("SELECT id FROM thoughts WHERE id = ? AND author_id = ? AND deleted = 0").bind(id, user.id).first();
+  if (!ownThought) return json({ error: "只能删除你自己的内容。" }, 403);
+  await env.DB.prepare(
+    "WITH RECURSIVE descendants(id) AS (SELECT id FROM thoughts WHERE id = ? UNION ALL SELECT thoughts.id FROM thoughts JOIN descendants ON thoughts.parent_id = descendants.id) UPDATE thoughts SET deleted = 1 WHERE id IN (SELECT id FROM descendants)"
+  ).bind(id).run();
+  return json({ ok: true });
+}
+
+async function listReports(request, env) {
+  if (!(await isAdmin(request, env))) return json({ error: "只有管理员账号可以使用这个功能。" }, 401);
   await ensureSchema(env.DB);
-  await env.DB.prepare("UPDATE comments SET deleted = 1 WHERE id = ? OR parent_id = ?").bind(id, id).run();
+  const rows = await env.DB.prepare(
+    "SELECT active_reports.thought_id AS thoughtId, thought_report_counts.count AS count, active_reports.reasons, active_reports.createdAt, thoughts.title, thoughts.body, thoughts.deleted, thoughts.author_id AS authorId, users.username FROM (SELECT thought_id, GROUP_CONCAT(reason, ' || ') AS reasons, MAX(created_at) AS createdAt FROM thought_reports WHERE resolved = 0 GROUP BY thought_id) active_reports JOIN thought_report_counts ON thought_report_counts.thought_id = active_reports.thought_id LEFT JOIN thoughts ON thoughts.id = active_reports.thought_id LEFT JOIN users ON users.id = thoughts.author_id ORDER BY datetime(active_reports.createdAt) DESC"
+  ).all();
+  return json({
+    reports: (rows.results || []).map((row) => ({
+      id: row.thoughtId,
+      thoughtId: row.thoughtId,
+      count: row.count,
+      reasons: row.reasons ? row.reasons.split(" || ") : [],
+      createdAt: row.createdAt,
+      detailsCleared: false,
+      thought: row.body ? { id: row.thoughtId, title: row.title, body: row.body, deleted: Boolean(row.deleted), autoDeletedByReports: row.count > AUTO_DELETE_REPORT_LIMIT && Boolean(row.deleted), authorId: row.authorId, username: row.username, isAnonymous: row.authorId === "anonymous-user" } : null,
+    })),
+  });
+}
+
+async function clearReportLog(request, env, thoughtId) {
+  if (!(await isAdmin(request, env))) return json({ error: "只有管理员账号可以使用这个功能。" }, 401);
+  await ensureSchema(env.DB);
+  await env.DB.prepare("UPDATE thought_reports SET resolved = 1 WHERE thought_id = ?").bind(thoughtId).run();
+  return json({ ok: true });
+}
+
+async function adminDeleteThought(request, env, id) {
+  if (!(await isAdmin(request, env))) return json({ error: "只有管理员账号可以使用这个功能。" }, 401);
+  await ensureSchema(env.DB);
+  await env.DB.prepare(
+    "WITH RECURSIVE descendants(id) AS (SELECT id FROM thoughts WHERE id = ? UNION ALL SELECT thoughts.id FROM thoughts JOIN descendants ON thoughts.parent_id = descendants.id) UPDATE thoughts SET deleted = 1 WHERE id IN (SELECT id FROM descendants)"
+  ).bind(id).run();
+  await env.DB.prepare("UPDATE thought_reports SET resolved = 1 WHERE thought_id = ?").bind(id).run();
+  return json({ ok: true });
+}
+
+async function togglePinThought(request, env, id) {
+  if (!(await isAdmin(request, env))) return json({ error: "只有管理员账号可以使用这个功能。" }, 401);
+  await ensureSchema(env.DB);
+  const thought = await env.DB.prepare("SELECT id, pinned FROM thoughts WHERE id = ? AND type = 'question' AND parent_id IS NULL AND deleted = 0").bind(id).first();
+  if (!thought) return json({ error: "这条讨论不存在，可能已经被删除。" }, 404);
+  const pinned = thought.pinned ? 0 : 1;
+  await env.DB.prepare("UPDATE thoughts SET pinned = ? WHERE id = ?").bind(pinned, id).run();
+  return json({ ok: true, pinned: Boolean(pinned) });
+}
+
+async function banUser(request, env, userId) {
+  if (!(await isAdmin(request, env))) return json({ error: "只有管理员账号可以使用这个功能。" }, 401);
+  await ensureSchema(env.DB);
+  const account = adminAccount(env);
+  if (userId === "anonymous-user") return json({ error: "不能封禁匿名用户，请直接删除违规内容。" }, 400);
+  if (userId === account.id) return json({ error: "管理员不能封禁自己。" }, 400);
+  await env.DB.prepare("UPDATE users SET banned = 1 WHERE id = ?").bind(userId).run();
+  await env.DB.prepare("UPDATE thoughts SET deleted = 1 WHERE author_id = ?").bind(userId).run();
+  await env.DB.prepare("DELETE FROM sessions WHERE user_id = ?").bind(userId).run();
+  return json({ ok: true });
+}
+
+async function listBannedUsers(request, env) {
+  if (!(await isAdmin(request, env))) return json({ error: "只有管理员账号可以使用这个功能。" }, 401);
+  await ensureSchema(env.DB);
+  const rows = await env.DB.prepare("SELECT id, username FROM users WHERE banned = 1 ORDER BY username").all();
+  return json({ users: rows.results || [] });
+}
+
+async function unbanUser(request, env, userId) {
+  if (!(await isAdmin(request, env))) return json({ error: "只有管理员账号可以使用这个功能。" }, 401);
+  await ensureSchema(env.DB);
+  await env.DB.prepare("UPDATE users SET banned = 0 WHERE id = ?").bind(userId).run();
   return json({ ok: true });
 }
 
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    if (url.pathname === "/") return text(HTML, "text/html; charset=utf-8");
-    if (url.pathname === "/styles.css") return text(CSS, "text/css; charset=utf-8");
-    if (url.pathname === "/script.js") return text(JS, "application/javascript; charset=utf-8");
-    if (url.pathname === "/api/comments" && request.method === "GET") return listComments(env);
-    if (url.pathname === "/api/comments" && request.method === "POST") return createComment(request, env);
-    const likeMatch = url.pathname.match(/^\\/api\\/comments\\/([^/]+)\\/like$/);
-    if (likeMatch && request.method === "POST") return likeComment(env, likeMatch[1]);
-    const deleteMatch = url.pathname.match(/^\\/api\\/comments\\/([^/]+)$/);
-    if (deleteMatch && request.method === "DELETE") return deleteComment(request, env, deleteMatch[1]);
+    if (request.method === "GET" && !url.pathname.startsWith("/api/")) {
+      const asset = await staticAsset(request, env);
+      if (asset) return asset;
+    }
+    if (url.pathname === "/api/me") return json({ user: await currentUser(request, env) });
+    if (url.pathname === "/api/register" && request.method === "POST") return register(request, env);
+    if (url.pathname === "/api/login" && request.method === "POST") return login(request, env);
+    if (url.pathname === "/api/logout" && request.method === "POST") {
+      return json({ ok: true }, 200, { "Set-Cookie": "thought_session=; Path=/; HttpOnly; SameSite=Lax; Secure; Max-Age=0" });
+    }
+    if (url.pathname === "/api/thoughts" && request.method === "GET") return listThoughts(request, env);
+    if (url.pathname === "/api/thoughts" && request.method === "POST") return createThought(request, env);
+    const likeMatch = url.pathname.match(/^\/api\/thoughts\/([^/]+)\/like$/);
+    if (likeMatch && request.method === "POST") return toggleLike(request, env, decodeURIComponent(likeMatch[1]));
+    const reportMatch = url.pathname.match(/^\/api\/thoughts\/([^/]+)\/report$/);
+    if (reportMatch && request.method === "POST") return reportThought(request, env, decodeURIComponent(reportMatch[1]));
+    const deleteMatch = url.pathname.match(/^\/api\/thoughts\/([^/]+)$/);
+    if (deleteMatch && request.method === "DELETE") return deleteThought(request, env, decodeURIComponent(deleteMatch[1]));
+    if (url.pathname === "/api/admin/reports" && request.method === "GET") return listReports(request, env);
+    const clearReportMatch = url.pathname.match(/^\/api\/admin\/reports\/([^/]+)$/);
+    if (clearReportMatch && request.method === "DELETE") return clearReportLog(request, env, decodeURIComponent(clearReportMatch[1]));
+    if (url.pathname === "/api/admin/banned-users" && request.method === "GET") return listBannedUsers(request, env);
+    const adminDeleteMatch = url.pathname.match(/^\/api\/admin\/thoughts\/([^/]+)$/);
+    if (adminDeleteMatch && request.method === "DELETE") return adminDeleteThought(request, env, decodeURIComponent(adminDeleteMatch[1]));
+    const pinMatch = url.pathname.match(/^\/api\/admin\/thoughts\/([^/]+)\/pin$/);
+    if (pinMatch && request.method === "POST") return togglePinThought(request, env, decodeURIComponent(pinMatch[1]));
+    const banMatch = url.pathname.match(/^\/api\/admin\/users\/([^/]+)\/ban$/);
+    if (banMatch && request.method === "POST") return banUser(request, env, decodeURIComponent(banMatch[1]));
+    const unbanMatch = url.pathname.match(/^\/api\/admin\/users\/([^/]+)\/unban$/);
+    if (unbanMatch && request.method === "POST") return unbanUser(request, env, decodeURIComponent(unbanMatch[1]));
     return new Response("Not found", { status: 404 });
   },
 };

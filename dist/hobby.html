@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="My Hobby 音乐页面。" />
+    <title>My Hobby | My Personal Website</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body data-page="hobby">
+    <header class="site-header">
+      <a class="brand" href="index.html" data-site-name>My Website</a>
+      <nav aria-label="Main navigation">
+        <a href="index.html" data-i18n="navHome">Home</a>
+        <a href="thoughts.html" data-i18n="navThoughts">Your Thoughts</a>
+        <a href="research.html" data-i18n="navResearch">My Research</a>
+        <a href="hobby.html" data-i18n="navHobby">My Hobby</a>
+      </nav>
+      <div class="header-tools">
+        <button class="theme-toggle" type="button" data-theme-toggle data-i18n="themeDark">暗色</button>
+        <div class="language-switch" aria-label="Language switch">
+          <button type="button" data-lang="zh">中文</button>
+          <span>/</span>
+          <button type="button" data-lang="en">English</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="subpage">
+      <section class="page-section first-section">
+        <div class="section-heading">
+          <p class="eyebrow" data-i18n="hobbyEyebrow">My Hobby</p>
+          <h1 data-i18n="hobbyTitle">Hobby</h1>
+        </div>
+
+        <article class="content-panel game-panel">
+            <div class="panel-title">
+              <span>Game</span>
+              <h2 data-i18n="gameTitle">游戏</h2>
+            </div>
+          <div class="game-layout">
+            <div class="steam-card" id="steam-profile"></div>
+            <div class="game-list" id="game-list"></div>
+          </div>
+        </article>
+
+        <div class="hobby-grid">
+          <article class="content-panel">
+            <div class="panel-title">
+              <span>Piano Cover</span>
+              <h2 data-i18n="pianoTitle">钢琴翻奏</h2>
+            </div>
+            <div class="item-list" id="piano-list"></div>
+          </article>
+
+          <article class="content-panel">
+            <div class="panel-title">
+              <span>Composition</span>
+              <h2 data-i18n="compositionTitle">作曲 / 编曲</h2>
+            </div>
+            <div class="item-list" id="composition-list"></div>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <span>© <span id="year"></span> <span data-footer-name>你的名字</span></span>
+      <a href="index.html" data-i18n="backHome">Back home</a>
+    </footer>
+
+    <script src="config.js"></script>
+    <script src="script.js"></script>
+  </body>
+</html>

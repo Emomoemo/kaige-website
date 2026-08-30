@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="管理员举报日志。" />
+    <title>Report Log | My Personal Website</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body data-page="admin-reports">
+    <header class="site-header">
+      <a class="brand" href="index.html" data-site-name>My Website</a>
+      <nav aria-label="Main navigation">
+        <a href="index.html" data-i18n="navHome">Home</a>
+        <a href="thoughts.html" data-i18n="navThoughts">Your Thoughts</a>
+        <a href="research.html" data-i18n="navResearch">My Research</a>
+        <a href="hobby.html" data-i18n="navHobby">My Hobby</a>
+      </nav>
+      <div class="header-tools">
+        <button class="theme-toggle" type="button" data-theme-toggle data-i18n="themeDark">暗色</button>
+        <div class="language-switch" aria-label="Language switch">
+          <button type="button" data-lang="zh">中文</button>
+          <span>/</span>
+          <button type="button" data-lang="en">English</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="subpage" id="admin-report-page">
+      <section class="page-section first-section thoughts-section">
+        <div class="section-heading">
+          <p class="eyebrow">Admin</p>
+          <h1 data-i18n="adminReportsTitle">Report log</h1>
+          <p class="thoughts-intro-callout" id="admin-report-status" data-i18n="adminLoginHint">
+            请先在 Your Thoughts 页面登录管理员账号，再从管理员入口进入这里查看真实举报记录。
+          </p>
+        </div>
+
+        <div class="report-log-layout">
+          <div class="admin-report-actions">
+            <a class="button ghost" href="thoughts.html" data-i18n="navThoughts">Your Thoughts</a>
+            <button class="button ghost hidden" type="button" id="admin-logout" data-i18n="logout">Logout</button>
+          </div>
+
+          <div class="report-log-list" id="admin-report-list"></div>
+
+          <section class="admin-management-panel hidden" id="admin-management-panel">
+            <div class="panel-title">
+              <span data-i18n="bannedUsersEyebrow">Moderation</span>
+              <h2 data-i18n="bannedUsersTitle">Banned users</h2>
+            </div>
+            <div class="banned-user-list" id="banned-user-list"></div>
+          </section>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <span>© <span id="year"></span> <span data-footer-name>你的名字</span></span>
+      <a href="thoughts.html" data-i18n="navThoughts">Your Thoughts</a>
+    </footer>
+
+    <div class="toast-region" id="toast-region" aria-live="polite" aria-atomic="true"></div>
+
+    <script src="config.js"></script>
+    <script src="script.js"></script>
+  </body>
+</html>

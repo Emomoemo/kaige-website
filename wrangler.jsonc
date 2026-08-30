@@ -10,11 +10,21 @@
     "html_handling": "none",
     "not_found_handling": "none"
   },
+  "routes": [
+    {
+      "pattern": "emot1onal.com",
+      "custom_domain": true
+    },
+    {
+      "pattern": "www.emot1onal.com",
+      "custom_domain": true
+    }
+  ],
   "d1_databases": [
     {
       "binding": "DB",
       "database_name": "kaige-website-db",
-      "database_id": "REPLACE_WITH_CLOUDFLARE_D1_DATABASE_ID"
+      "database_id": "cf00d8cd-3dc9-499e-bab9-6634c2d80236"
     }
   ]
 }

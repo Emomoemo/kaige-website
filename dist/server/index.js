@@ -347,6 +347,28 @@ async function deleteThought(request, env, id) {
   return json({ ok: true });
 }
 
+async function updateThought(request, env, id) {
+  const user = await currentUser(request, env);
+  if (!user) return json({ error: "请先登录。" }, 401);
+  if (user.banned) return json({ error: "您已被封禁，请联系管理员。" }, 403);
+  const existing = await env.DB.prepare("SELECT id, type, parent_id AS parentId, author_id AS authorId FROM thoughts WHERE id = ? AND deleted = 0").bind(id).first();
+  if (!existing || existing.authorId !== user.id) return json({ error: "只能编辑你自己的内容。" }, 403);
+  const body = await request.json().catch(() => ({}));
+  const content = String(body.body || "").trim().slice(0, 1600);
+  if (!content) return json({ error: "请填写内容。" }, 400);
+  if (existing.type === "question" && !existing.parentId) {
+    const title = String(body.title || "").trim().slice(0, 120);
+    const category = normalizeThreadCategory(body.category);
+    if (!title) return json({ error: "请填写标题和内容。" }, 400);
+    if (!category) return json({ error: "请选择一个分类。" }, 400);
+    if (category === ADMIN_THREAD_CATEGORY && !user.isAdmin) return json({ error: "只有管理员可以发布管理员标签。" }, 403);
+    await env.DB.prepare("UPDATE thoughts SET title = ?, body = ?, category = ? WHERE id = ?").bind(title, content, category, id).run();
+    return json({ ok: true });
+  }
+  await env.DB.prepare("UPDATE thoughts SET body = ? WHERE id = ?").bind(content, id).run();
+  return json({ ok: true });
+}
+
 async function listReports(request, env) {
   if (!(await isAdmin(request, env))) return json({ error: "只有管理员账号可以使用这个功能。" }, 401);
   await ensureSchema(env.DB);
@@ -439,6 +461,7 @@ export default {
     const reportMatch = url.pathname.match(/^\/api\/thoughts\/([^/]+)\/report$/);
     if (reportMatch && request.method === "POST") return reportThought(request, env, decodeURIComponent(reportMatch[1]));
     const deleteMatch = url.pathname.match(/^\/api\/thoughts\/([^/]+)$/);
+    if (deleteMatch && request.method === "PATCH") return updateThought(request, env, decodeURIComponent(deleteMatch[1]));
     if (deleteMatch && request.method === "DELETE") return deleteThought(request, env, decodeURIComponent(deleteMatch[1]));
     if (url.pathname === "/api/admin/reports" && request.method === "GET") return listReports(request, env);
     const clearReportMatch = url.pathname.match(/^\/api\/admin\/reports\/([^/]+)$/);

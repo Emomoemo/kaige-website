@@ -126,9 +126,12 @@ const i18n = {
     like: "点赞",
     liked: "已点赞",
     reply: "回复",
+    edit: "编辑",
+    saveEdit: "保存修改",
     delete: "删除",
     postReply: "发布回复",
     replyPlaceholder: "写下你的回复...",
+    editSaved: "修改已保存。",
     noQuestions: "说点什么吧",
     searchNoResult: "没有找到包含这个关键词的内容。",
     collapseReplies: "收起评论",
@@ -257,9 +260,12 @@ const i18n = {
     like: "Like",
     liked: "Liked",
     reply: "Reply",
+    edit: "Edit",
+    saveEdit: "Save changes",
     delete: "Delete",
     postReply: "Post Reply",
     replyPlaceholder: "Write a reply...",
+    editSaved: "Changes saved.",
     noQuestions: "No questions yet. You can post the first one.",
     searchNoResult: "No thread contains that keyword.",
     collapseReplies: "Collapse replies",
@@ -319,6 +325,7 @@ const state = {
   commentsExpanded: false,
   replyDrafts: new Map(),
   shouldCloseReplyOnClick: false,
+  editingThoughtId: "",
   autoRefreshTimer: null,
   isAutoRefreshing: false,
   useLocalStore: false,
@@ -487,6 +494,29 @@ function closeCategoryPickers(except = null) {
   });
 }
 
+function categoryPickerHtml(value = "") {
+  const cleanValue = normalizeThreadCategory(value);
+  return `
+    <div class="category-picker" data-category-picker>
+      <input type="hidden" name="category" data-category-value value="${escapeHtml(cleanValue)}" />
+      <button class="category-picker-button" type="button" data-category-toggle aria-expanded="false">
+        <span data-category-current>${displayCategoryPickerValue(cleanValue)}</span>
+        <span class="category-picker-arrow" aria-hidden="true"></span>
+      </button>
+      <div class="category-picker-menu" data-category-menu>
+        <button type="button" data-category-choice="">${tr("categoryPlaceholder")}</button>
+        ${THREAD_CATEGORIES.map(
+          (category) => `
+            <button type="button" data-category-choice="${category.id}" data-category-option="${category.id}" ${category.id === ADMIN_THREAD_CATEGORY ? "data-admin-category hidden disabled" : ""}>
+              ${threadCategoryLabel(category.id)}
+            </button>
+          `
+        ).join("")}
+      </div>
+    </div>
+  `;
+}
+
 function formatToolbarHtml() {
   return `
     <div class="format-toolbar" aria-label="Text formatting">
@@ -497,7 +527,7 @@ function formatToolbarHtml() {
   `;
 }
 
-function richEditorHtml(placeholderKey, fallback) {
+function richEditorHtml(placeholderKey, fallback, value = "") {
   return `
     <input type="hidden" name="body" data-rich-source />
     <div
@@ -508,7 +538,7 @@ function richEditorHtml(placeholderKey, fallback) {
       data-rich-editor
       data-rich-placeholder="${placeholderKey}"
       data-placeholder="${escapeHtml(fallback)}"
-    ></div>
+    >${sanitizeRichTextHtml(value)}</div>
   `;
 }
 
@@ -840,6 +870,28 @@ const localStore = {
     writeLocal(db);
     return { ok: true };
   },
+  async updateThought(id, payload) {
+    const db = readLocal();
+    const user = db.users.find((item) => item.id === db.sessionUserId);
+    if (!user) throw new Error("请先登录。");
+    if (user.banned) throw new Error(tr("bannedLoginMessage"));
+    const thought = db.thoughts.find((item) => item.id === id && !item.deleted);
+    if (!thought || thought.authorId !== user.id) throw new Error("只能编辑你自己的内容。");
+    const content = String(payload.body || "").trim().slice(0, 1600);
+    if (!content) throw new Error("请填写内容。");
+    thought.body = content;
+    if (thought.type === "question" && !thought.parentId) {
+      const title = String(payload.title || "").trim().slice(0, 120);
+      const category = normalizeThreadCategory(payload.category);
+      if (!title) throw new Error("请填写标题和内容。");
+      if (!category) throw new Error(tr("categoryRequired"));
+      if (category === ADMIN_THREAD_CATEGORY && !isAdminUser(user)) throw new Error("只有管理员可以发布管理员标签。");
+      thought.title = title;
+      thought.category = category;
+    }
+    writeLocal(db);
+    return { ok: true };
+  },
   async reportThought(id, reason) {
     const db = readLocal();
     const reporterId = db.sessionUserId;
@@ -957,6 +1009,7 @@ const apiStore = {
   createThought: (payload) => api("/thoughts", { method: "POST", body: JSON.stringify(payload) }),
   toggleLike: (id) => api(`/thoughts/${encodeURIComponent(id)}/like`, { method: "POST" }),
   deleteThought: (id) => api(`/thoughts/${encodeURIComponent(id)}`, { method: "DELETE" }),
+  updateThought: (id, payload) => api(`/thoughts/${encodeURIComponent(id)}`, { method: "PATCH", body: JSON.stringify(payload) }),
   reportThought: (id, reason) => api(`/thoughts/${encodeURIComponent(id)}/report`, { method: "POST", body: JSON.stringify({ reason }) }),
   listReports: () => api("/admin/reports"),
   clearReportLog: (thoughtId) => api(`/admin/reports/${encodeURIComponent(thoughtId)}`, { method: "DELETE" }),
@@ -1335,6 +1388,37 @@ function formatThreadStats(question) {
     .replace("{likeCount}", likeCount(question));
 }
 
+function renderEditForm(thought) {
+  const isQuestion = thought.type === "question" && !thought.parentId;
+  return `
+    <form class="edit-form" data-edit-form data-id="${thought.id}">
+      ${
+        isQuestion
+          ? `
+            <label>
+              <span>${tr("questionTitleLabel")}</span>
+              <input name="title" maxlength="120" value="${escapeHtml(thought.title)}" required />
+            </label>
+            <label class="category-select-label">
+              <span>${tr("categoryLabel")}</span>
+              ${categoryPickerHtml(threadCategory(thought))}
+            </label>
+          `
+          : ""
+      }
+      <label>
+        <span>${tr("detailsLabel")}</span>
+        ${richEditorHtml("detailsPlaceholder", tr("detailsPlaceholder"), thought.body)}
+      </label>
+      ${formatToolbarHtml()}
+      <div class="edit-actions">
+        <button class="button dark" type="submit">${tr("saveEdit")}</button>
+        <button class="button ghost" type="button" data-action="cancel-edit">${tr("cancelButton")}</button>
+      </div>
+    </form>
+  `;
+}
+
 function topLevelCommentId(rootId, thoughtId) {
   let current = state.threads.find((item) => item.id === thoughtId);
   let previous = current;
@@ -1369,6 +1453,11 @@ function renderThreadSummary(question) {
         ${tr("delete")}
       </button>`
     : "";
+  const ownerEditButton = canEdit(question)
+    ? `<button class="button ghost" type="button" data-action="edit" data-id="${question.id}">
+        ${tr("edit")}
+      </button>`
+    : "";
   const adminDeleteButton = adminMode()
     ? `<button class="button ghost delete-button" type="button" data-action="admin-delete" data-id="${question.id}">
         ${tr("adminDelete")}
@@ -1389,10 +1478,11 @@ function renderThreadSummary(question) {
         </div>
       </div>
       <h3 class="thread-title">${escapeHtml(question.title)}</h3>
-      <p class="thread-body">${renderFormattedText(excerpt)}</p>
+      ${state.editingThoughtId === question.id ? renderEditForm(question) : `<p class="thread-body">${renderFormattedText(excerpt)}</p>`}
       <div class="thread-summary-footer">
         <span>${formatThreadStats(question)}</span>
         <div class="summary-actions">
+          ${state.editingThoughtId === question.id ? "" : ownerEditButton}
           ${ownerDeleteButton}
           ${adminDeleteButton}
           ${adminPinButton}
@@ -1435,6 +1525,7 @@ function renderThought(thought, depth = 0, options = {}) {
           <button type="button" data-action="reply" data-id="${thought.id}">${tr("reply")}</button>
           <button type="button" data-action="report" data-id="${thought.id}">${tr("report")}</button>
           ${collapseButton}
+          ${canEdit(thought) ? `<button type="button" data-action="edit" data-id="${thought.id}">${tr("edit")}</button>` : ""}
           ${canEdit(thought) && !isQuestion ? `<button type="button" class="delete-button" data-action="delete" data-id="${thought.id}">${tr("delete")}</button>` : ""}
           ${adminMode() && isQuestion && !thought.parentId ? `<button type="button" data-action="toggle-pin" data-id="${thought.id}">${thought.pinned ? tr("unpinThread") : tr("pinThread")}</button>` : ""}
           ${adminMode() && !thought.isAnonymous && thought.authorId !== "anonymous-user" && thought.authorId !== ADMIN_ACCOUNT.id ? `<button type="button" class="delete-button" data-action="ban-user" data-user-id="${thought.authorId}">${tr("banUser")}</button>` : ""}
@@ -1452,8 +1543,7 @@ function renderThought(thought, depth = 0, options = {}) {
         </div>
       </div>
       ${title}
-      ${renderBody(thought)}
-      ${actions}
+      ${state.editingThoughtId === thought.id ? renderEditForm(thought) : `${renderBody(thought)}${actions}`}
     </article>
     ${includeReplies && !collapsed ? replies.map((reply) => renderThought(reply, depth + 1, options)).join("") : ""}
   `;
@@ -1615,9 +1705,10 @@ async function initializeStore() {
 
 function shouldSkipAutoRefresh() {
   if (document.hidden || hasOpenReplyForms()) return true;
+  if (state.editingThoughtId) return true;
   if (els.reportModal?.classList.contains("active")) return true;
   const active = document.activeElement;
-  return Boolean(active?.closest?.("#post-form, #thought-search-form, .reply-form, #report-form, [data-rich-editor]"));
+  return Boolean(active?.closest?.("#post-form, #thought-search-form, .reply-form, .edit-form, #report-form, [data-rich-editor]"));
 }
 
 async function autoRefreshDiscussion() {
@@ -1802,7 +1893,7 @@ function shouldCloseReplyFormsFromTarget(target) {
   const closest = target.closest?.bind(target);
   if (!closest) return true;
   if (closest(".reply-form") || closest('button[data-action="reply"]')) return false;
-  if (closest("button, a, input, textarea, select, label, [data-rich-editor], [contenteditable], .modal-card, .toast")) return false;
+  if (closest(".edit-form") || closest("button, a, input, textarea, select, label, [data-rich-editor], [contenteditable], .modal-card, .toast")) return false;
   return true;
 }
 
@@ -1937,10 +2028,11 @@ function initThoughtsPage() {
           category,
         });
         state.recentThoughtId = data.thought?.id || "";
-        state.threadCategoryFilter = threadCategory(data.thought || { category });
-        localStorage.setItem(THREAD_CATEGORY_FILTER_KEY, state.threadCategoryFilter);
+        state.threadCategoryFilter = "";
+        localStorage.removeItem(THREAD_CATEGORY_FILTER_KEY);
         els.postForm.reset();
         els.postForm.querySelector("[data-rich-editor]").innerHTML = "";
+        syncCategoryControls();
         await refreshThoughts();
         clearRecentThoughtSoon();
       } catch (error) {
@@ -2025,6 +2117,22 @@ function initThoughtsPage() {
 
     await withButtonLock(button, async () => {
       try {
+        if (action === "edit") {
+          state.editingThoughtId = id;
+          closeReplyForms();
+          renderThreads();
+          requestAnimationFrame(() => {
+            const form = Array.from(els.threadList.querySelectorAll("[data-edit-form]")).find((item) => item.dataset.id === id);
+            form?.querySelector("input, [data-rich-editor]")?.focus();
+            syncCategoryControls();
+          });
+          return;
+        }
+        if (action === "cancel-edit") {
+          state.editingThoughtId = "";
+          renderThreads();
+          return;
+        }
         if (action === "load-more-threads") {
           state.threadListVisible += THREAD_LIST_PAGE_SIZE;
           renderThreads();
@@ -2176,6 +2284,29 @@ function initThoughtsPage() {
   });
 
   els.threadList.addEventListener("submit", async (event) => {
+    const editForm = event.target.closest(".edit-form");
+    if (editForm) {
+      event.preventDefault();
+      syncRichEditors(editForm);
+      closeCategoryPickers();
+      const formData = new FormData(editForm);
+      await withButtonLock(event.submitter, async () => {
+        try {
+          await store().updateThought(editForm.dataset.id, {
+            title: formData.get("title"),
+            body: formData.get("body"),
+            category: formData.get("category"),
+          });
+          state.editingThoughtId = "";
+          showToast(tr("editSaved"), "success");
+          await refreshThoughts();
+        } catch (error) {
+          animateFeedback(editForm, "feedback-error");
+          showError(error);
+        }
+      });
+      return;
+    }
     const replyForm = event.target.closest(".reply-form");
     if (!replyForm) return;
     event.preventDefault();

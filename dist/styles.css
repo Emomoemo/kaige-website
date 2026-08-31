@@ -898,7 +898,8 @@ h3 {
 .auth-form.active,
 .post-form,
 .search-form,
-.reply-form {
+.reply-form,
+.edit-form {
   display: grid;
   gap: 13px;
 }
@@ -1189,6 +1190,24 @@ textarea {
   background: linear-gradient(90deg, var(--accent), transparent 72%);
   opacity: 0.72;
   pointer-events: none;
+}
+
+.edit-form {
+  margin-top: 12px;
+  padding: 14px;
+  border: 1px solid color-mix(in srgb, var(--accent) 36%, var(--line));
+  border-left: 4px solid var(--accent);
+  border-radius: var(--radius);
+  background:
+    linear-gradient(135deg, color-mix(in srgb, var(--accent-soft) 58%, transparent), transparent 52%),
+    var(--soft-field-bg);
+}
+
+.edit-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-end;
 }
 
 .format-toolbar {

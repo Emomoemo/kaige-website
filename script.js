@@ -1314,8 +1314,14 @@ function threadScore(question) {
   return likeCount(question) + descendantCount(question.id);
 }
 
+function pinnedPriority(question) {
+  if (!question.pinned) return 2;
+  return question.authorId === ADMIN_ACCOUNT.id ? 0 : 1;
+}
+
 function compareQuestions(a, b) {
-  if (Boolean(a.pinned) !== Boolean(b.pinned)) return a.pinned ? -1 : 1;
+  const pinnedDifference = pinnedPriority(a) - pinnedPriority(b);
+  if (pinnedDifference) return pinnedDifference;
   if (state.threadSort === "newest") return new Date(b.createdAt) - new Date(a.createdAt);
   const scoreDifference = threadScore(b) - threadScore(a);
   if (scoreDifference) return scoreDifference;

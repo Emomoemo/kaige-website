@@ -18,6 +18,7 @@ const AUTO_DELETE_REPORT_LIMIT = 10;
 const THREAD_LIST_PAGE_SIZE = 10;
 const COMMENT_PAGE_SIZE = 20;
 const COMMENT_COLLAPSE_LIMIT = 5;
+const DISCUSSION_REFRESH_INTERVAL_MS = 15000;
 const USERNAME_MAX_LENGTH = 15;
 const THREAD_CATEGORIES = [
   { id: "acg", zh: "动漫ACG", en: "ACG" },
@@ -318,6 +319,8 @@ const state = {
   commentsExpanded: false,
   replyDrafts: new Map(),
   shouldCloseReplyOnClick: false,
+  autoRefreshTimer: null,
+  isAutoRefreshing: false,
   useLocalStore: false,
   lang: localStorage.getItem(LANG_KEY) || "zh",
   theme: localStorage.getItem(THEME_KEY) || "light",
@@ -1610,6 +1613,33 @@ async function initializeStore() {
   await refreshThoughts();
 }
 
+function shouldSkipAutoRefresh() {
+  if (document.hidden || hasOpenReplyForms()) return true;
+  if (els.reportModal?.classList.contains("active")) return true;
+  const active = document.activeElement;
+  return Boolean(active?.closest?.("#post-form, #thought-search-form, .reply-form, #report-form, [data-rich-editor]"));
+}
+
+async function autoRefreshDiscussion() {
+  if (state.isAutoRefreshing || shouldSkipAutoRefresh()) return;
+  state.isAutoRefreshing = true;
+  try {
+    await refreshThoughts();
+  } catch (error) {
+    console.warn("Auto refresh failed", error);
+  } finally {
+    state.isAutoRefreshing = false;
+  }
+}
+
+function startDiscussionAutoRefresh() {
+  if (state.autoRefreshTimer || !els.threadList) return;
+  state.autoRefreshTimer = setInterval(autoRefreshDiscussion, DISCUSSION_REFRESH_INTERVAL_MS);
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) autoRefreshDiscussion();
+  });
+}
+
 function showError(error) {
   showToast(error.message || "操作失败，请再试一次。", "error");
 }
@@ -2199,7 +2229,10 @@ function initThoughtsPage() {
 
   setStatus(tr("loadingDiscussion"));
   initializeStore()
-    .then(scrollToHighlightedThought)
+    .then(() => {
+      scrollToHighlightedThought();
+      startDiscussionAutoRefresh();
+    })
     .catch((error) => {
       console.error(error);
       setStatus("Discussion is temporarily unavailable.");

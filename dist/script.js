@@ -1886,8 +1886,20 @@ function applyTextFormat(editor, format) {
 }
 
 function insertEditorLineBreak(editor) {
+  const selection = window.getSelection();
+  if (!selection?.rangeCount) return;
+  const range = selection.getRangeAt(0);
+  if (!editor.contains(range.commonAncestorContainer)) return;
   editor.focus();
-  document.execCommand("insertHTML", false, "<br>");
+  range.deleteContents();
+  const br = document.createElement("br");
+  range.insertNode(br);
+  const caretRange = document.createRange();
+  caretRange.setStartAfter(br);
+  caretRange.collapse(true);
+  selection.removeAllRanges();
+  selection.addRange(caretRange);
+  if (!br.nextSibling) editor.appendChild(document.createElement("br"));
   editor.dispatchEvent(new Event("input", { bubbles: true }));
 }
 

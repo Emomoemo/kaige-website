@@ -142,14 +142,24 @@ async function enforceRateLimit(request, env, action, limit, windowMs, user = nu
 async function ensureAdminUser(env) {
   await ensureSchema(env.DB);
   const account = adminAccount(env);
-  const existing = await env.DB.prepare("SELECT id FROM users WHERE username_key = ?").bind(account.usernameKey).first();
+  const existing = await env.DB.prepare("SELECT id, username, password_salt AS passwordSalt, password_hash AS passwordHash, banned FROM users WHERE username_key = ?").bind(account.usernameKey).first();
   if (existing) {
-    await env.DB.prepare("UPDATE users SET id = ?, username = ?, password_salt = ?, password_hash = ?, banned = 0 WHERE username_key = ?")
-      .bind(account.id, account.username, account.salt, account.passwordHash, account.usernameKey)
-      .run();
-    await env.DB.prepare("UPDATE thoughts SET author_id = ? WHERE author_id = ?").bind(account.id, existing.id).run();
-    await env.DB.prepare("UPDATE thought_reports SET reporter_id = ? WHERE reporter_id = ?").bind(account.id, existing.id).run();
-    await env.DB.prepare("UPDATE sessions SET user_id = ? WHERE user_id = ?").bind(account.id, existing.id).run();
+    const needsUserUpdate =
+      existing.id !== account.id ||
+      existing.username !== account.username ||
+      existing.passwordSalt !== account.salt ||
+      existing.passwordHash !== account.passwordHash ||
+      existing.banned;
+    if (needsUserUpdate) {
+      await env.DB.prepare("UPDATE users SET id = ?, username = ?, password_salt = ?, password_hash = ?, banned = 0 WHERE username_key = ?")
+        .bind(account.id, account.username, account.salt, account.passwordHash, account.usernameKey)
+        .run();
+    }
+    if (existing.id !== account.id) {
+      await env.DB.prepare("UPDATE thoughts SET author_id = ? WHERE author_id = ?").bind(account.id, existing.id).run();
+      await env.DB.prepare("UPDATE thought_reports SET reporter_id = ? WHERE reporter_id = ?").bind(account.id, existing.id).run();
+      await env.DB.prepare("UPDATE sessions SET user_id = ? WHERE user_id = ?").bind(account.id, existing.id).run();
+    }
     return;
   }
   await env.DB.prepare("INSERT INTO users (id, username, username_key, password_salt, password_hash, banned, created_at) VALUES (?, ?, ?, ?, ?, 0, ?)")

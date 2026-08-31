@@ -1885,6 +1885,12 @@ function applyTextFormat(editor, format) {
   updateToolbarState(editor);
 }
 
+function insertEditorLineBreak(editor) {
+  editor.focus();
+  document.execCommand("insertHTML", false, "<br>");
+  editor.dispatchEvent(new Event("input", { bubbles: true }));
+}
+
 function syncRichEditors(form) {
   form?.querySelectorAll("[data-rich-editor]").forEach((editor) => {
     const source = editor.closest("label, form")?.querySelector("[data-rich-source]");
@@ -2129,6 +2135,13 @@ function initThoughtsPage() {
       resetEmptyEditorFormatting(editor);
     }
     scheduleToolbarStateUpdate(editor);
+  });
+
+  document.addEventListener("keydown", (event) => {
+    const editor = event.target.closest?.("[data-rich-editor]");
+    if (!editor || event.key !== "Enter") return;
+    event.preventDefault();
+    insertEditorLineBreak(editor);
   });
 
   document.addEventListener("paste", (event) => {

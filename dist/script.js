@@ -1471,6 +1471,7 @@ function pageForComment(rootId, thoughtId) {
 function renderThreadSummary(question) {
   const highlighted = state.highlightedId === question.id ? " search-hit" : "";
   const fresh = state.recentThoughtId === question.id ? " is-new" : "";
+  const adminCard = question.authorId === ADMIN_ACCOUNT.id ? " admin-thread-card" : "";
   const body = String(question.body || "");
   const excerpt = body.length > 220 ? `${body.slice(0, 220)}...` : body;
   const ownerDeleteButton = canEdit(question)
@@ -1500,7 +1501,7 @@ function renderThreadSummary(question) {
       </button>`
     : "";
   return `
-    <article id="thought-${question.id}" class="thread-card thread-summary${highlighted}${fresh}">
+    <article id="thought-${question.id}" class="thread-card thread-summary${adminCard}${highlighted}${fresh}">
       <div class="thread-header">
         <div class="thread-meta">${renderThoughtMeta(question)}</div>
         <div class="thread-badges">
@@ -1547,6 +1548,7 @@ function renderThought(thought, depth = 0, options = {}) {
       : "";
   const highlighted = state.highlightedId === thought.id ? " search-hit" : "";
   const fresh = state.recentThoughtId === thought.id ? " is-new" : "";
+  const adminCard = isQuestion && thought.authorId === ADMIN_ACCOUNT.id ? " admin-thread-card" : "";
   const actions = isLockedExample(thought)
     ? `<div class="example-badge">${tr("lockedExample")}</div>`
     : `
@@ -1566,7 +1568,7 @@ function renderThought(thought, depth = 0, options = {}) {
         <div data-reply-box="${thought.id}"></div>
       `;
   return `
-    <article id="thought-${thought.id}" class="thread-card ${thought.type === "reply" ? "reply" : ""}${highlighted}${fresh}" style="--reply-depth: ${Math.min(depth, 8)}">
+    <article id="thought-${thought.id}" class="thread-card ${thought.type === "reply" ? "reply" : ""}${adminCard}${highlighted}${fresh}" style="--reply-depth: ${Math.min(depth, 8)}">
       <div class="thread-header">
         <div class="thread-meta">${renderThoughtMeta(thought)}</div>
         <div class="thread-badges">

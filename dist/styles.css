@@ -1667,6 +1667,7 @@ textarea {
 .thread-card {
   --card-border-rest: color-mix(in srgb, var(--thread-accent) 38%, var(--line));
   --card-left-border-rest: color-mix(in srgb, var(--thread-accent) 84%, var(--line));
+  --new-card-glow: var(--search-glow-edge);
   position: relative;
   overflow: hidden;
   padding: 18px;
@@ -1683,6 +1684,7 @@ textarea {
 .thread-card.admin-thread-card {
   --card-border-rest: color-mix(in srgb, var(--admin-gold) 50%, var(--line));
   --card-left-border-rest: color-mix(in srgb, var(--admin-gold) 86%, var(--line));
+  --new-card-glow: var(--admin-gold);
 }
 
 .thread-card.admin-thread-card:not(.reply)::before {
@@ -1758,6 +1760,8 @@ textarea {
 }
 
 .thread-card.is-new {
+  outline: 2px solid transparent;
+  outline-offset: 0;
   animation: new-card-in 1.05s cubic-bezier(0.2, 0.72, 0.24, 1) both;
 }
 
@@ -2286,27 +2290,35 @@ button:disabled {
   0% {
     opacity: 0;
     transform: translateY(12px);
-    border-color: color-mix(in srgb, var(--search-glow-edge) 54%, var(--card-border-rest));
-    border-left-color: color-mix(in srgb, var(--search-glow-edge) 58%, var(--card-left-border-rest));
-    box-shadow: 0 0 0 0 color-mix(in srgb, var(--search-glow-edge) 0%, transparent);
+    outline-color: color-mix(in srgb, var(--new-card-glow) 0%, transparent);
+    outline-offset: 0;
+    border-color: color-mix(in srgb, var(--new-card-glow) 54%, var(--card-border-rest));
+    border-left-color: color-mix(in srgb, var(--new-card-glow) 58%, var(--card-left-border-rest));
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--new-card-glow) 0%, transparent);
   }
   45% {
     opacity: 1;
     transform: translateY(0);
-    border-color: color-mix(in srgb, var(--search-glow-edge) 38%, var(--card-border-rest));
-    border-left-color: color-mix(in srgb, var(--search-glow-edge) 46%, var(--card-left-border-rest));
+    outline-color: color-mix(in srgb, var(--new-card-glow) 50%, transparent);
+    outline-offset: 4px;
+    border-color: color-mix(in srgb, var(--new-card-glow) 58%, var(--card-border-rest));
+    border-left-color: color-mix(in srgb, var(--new-card-glow) 72%, var(--card-left-border-rest));
     box-shadow:
-      0 0 0 3px color-mix(in srgb, var(--search-glow-edge) 10%, transparent),
-      0 12px 28px color-mix(in srgb, var(--search-glow-edge) 9%, transparent);
+      0 0 0 3px color-mix(in srgb, var(--new-card-glow) 14%, transparent),
+      0 12px 28px color-mix(in srgb, var(--new-card-glow) 12%, transparent);
   }
   72% {
-    border-color: color-mix(in srgb, var(--search-glow-edge) 18%, var(--card-border-rest));
-    border-left-color: color-mix(in srgb, var(--search-glow-edge) 24%, var(--card-left-border-rest));
-    box-shadow: 0 0 0 2px color-mix(in srgb, var(--search-glow-edge) 5%, transparent);
+    outline-color: color-mix(in srgb, var(--new-card-glow) 20%, transparent);
+    outline-offset: 2px;
+    border-color: color-mix(in srgb, var(--new-card-glow) 26%, var(--card-border-rest));
+    border-left-color: color-mix(in srgb, var(--new-card-glow) 36%, var(--card-left-border-rest));
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--new-card-glow) 6%, transparent);
   }
   100% {
     opacity: 1;
     transform: translateY(0);
+    outline-color: color-mix(in srgb, var(--new-card-glow) 0%, transparent);
+    outline-offset: 0;
     border-color: var(--card-border-rest);
     border-left-color: var(--card-left-border-rest);
     box-shadow: none;

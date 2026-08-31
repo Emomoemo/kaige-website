@@ -1462,7 +1462,7 @@ function renderThreadSummary(question) {
     : "";
   const liked = isLiked(question);
   const summaryLikeButton = `
-    <button class="button ghost thread-like-button ${liked ? "active" : ""}" type="button" data-action="like" data-id="${question.id}">
+    <button class="thread-like-button ${liked ? "active" : ""}" type="button" data-action="like" data-id="${question.id}">
       ${liked ? tr("liked") : tr("like")} · ${(question.likes || []).length}
     </button>
   `;

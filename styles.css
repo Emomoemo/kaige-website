@@ -1583,19 +1583,21 @@ textarea {
 }
 
 .summary-actions .thread-like-button {
+  border: 1px solid color-mix(in srgb, var(--accent) 34%, var(--line));
+  border-radius: 6px;
   border-color: color-mix(in srgb, var(--accent) 34%, var(--line));
   color: var(--accent);
-  background:
-    linear-gradient(135deg, color-mix(in srgb, var(--accent-soft) 64%, transparent), transparent 72%),
-    var(--panel);
-  transition: border-color 0.18s ease, background 0.18s ease, color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+  background: var(--accent-action-bg);
+  cursor: pointer;
+  font: inherit;
+  padding: 7px 10px;
+  transition: border-color 0.18s ease, background 0.18s ease, color 0.18s ease, transform 0.18s ease;
 }
 
 .summary-actions .thread-like-button.active {
   color: var(--accent-ink);
   border-color: var(--accent);
   background: var(--accent);
-  box-shadow: 0 8px 18px color-mix(in srgb, var(--accent) 18%, transparent);
 }
 
 .thread-open-button {
@@ -1914,10 +1916,8 @@ textarea {
 
 @media (hover: hover) and (pointer: fine) {
   .summary-actions .thread-like-button:hover {
-    transform: translateY(-1px);
     border-color: var(--accent);
     background: color-mix(in srgb, var(--accent-action-bg) 72%, var(--panel));
-    box-shadow: 0 9px 18px color-mix(in srgb, var(--accent) 13%, transparent);
   }
 
   .thread-open-button:hover {

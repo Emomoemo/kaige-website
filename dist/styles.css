@@ -1687,6 +1687,12 @@ textarea {
   --new-card-glow: var(--admin-gold);
 }
 
+.thread-card.anonymous-thread-card {
+  --card-border-rest: color-mix(in srgb, var(--muted) 26%, var(--line));
+  --card-left-border-rest: color-mix(in srgb, var(--muted) 42%, var(--line));
+  --new-card-glow: color-mix(in srgb, var(--muted) 70%, var(--thread-accent));
+}
+
 .thread-card.admin-thread-card:not(.reply)::before {
   background: linear-gradient(90deg, var(--admin-gold), color-mix(in srgb, var(--admin-gold) 46%, transparent), transparent 82%);
 }
@@ -1694,6 +1700,15 @@ textarea {
 .thread-card.admin-thread-card:not(.reply)::after {
   border-top-color: color-mix(in srgb, var(--admin-gold) 62%, transparent);
   border-right-color: color-mix(in srgb, var(--admin-gold) 62%, transparent);
+}
+
+.thread-card.anonymous-thread-card:not(.reply)::before {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--muted) 46%, var(--thread-accent)), color-mix(in srgb, var(--muted) 24%, transparent), transparent 82%);
+}
+
+.thread-card.anonymous-thread-card:not(.reply)::after {
+  border-top-color: color-mix(in srgb, var(--muted) 36%, transparent);
+  border-right-color: color-mix(in srgb, var(--muted) 36%, transparent);
 }
 
 .thread-card:not(.reply)::before {
@@ -1729,6 +1744,11 @@ textarea {
 .thread-card.admin-thread-card:hover {
   border-color: color-mix(in srgb, var(--admin-gold) 68%, var(--line));
   border-left-color: var(--admin-gold);
+}
+
+.thread-card.anonymous-thread-card:hover {
+  border-color: color-mix(in srgb, var(--muted) 34%, var(--line));
+  border-left-color: color-mix(in srgb, var(--muted) 54%, var(--line));
 }
 
 .thread-card.search-hit {
@@ -1873,6 +1893,22 @@ textarea {
   border-radius: 999px;
   background: var(--thread-accent);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--thread-accent) 14%, transparent);
+}
+
+.anonymous-author {
+  border-color: color-mix(in srgb, var(--muted) 30%, var(--line));
+  color: color-mix(in srgb, var(--muted) 84%, var(--ink));
+  background:
+    radial-gradient(circle at 16% 18%, color-mix(in srgb, var(--muted) 8%, transparent), transparent 34%),
+    color-mix(in srgb, var(--panel) 88%, var(--muted));
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--panel) 72%, transparent),
+    0 8px 18px color-mix(in srgb, var(--muted) 7%, transparent);
+}
+
+.anonymous-author::after {
+  background: color-mix(in srgb, var(--muted) 72%, var(--line));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--muted) 8%, transparent);
 }
 
 .admin-author-highlight {

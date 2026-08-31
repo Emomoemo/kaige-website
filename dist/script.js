@@ -397,7 +397,9 @@ function sanitizeRichTextHtml(value = "") {
   const template = document.createElement("template");
   template.innerHTML = String(value || "");
   const walk = (node) => {
-    if (node.nodeType === Node.TEXT_NODE) return escapeHtml(node.textContent || "");
+    if (node.nodeType === Node.TEXT_NODE) {
+      return escapeHtml(node.textContent || "").replace(/\r\n|\r|\n/g, "<br>");
+    }
     if (node.nodeType !== Node.ELEMENT_NODE) return "";
     const tag = node.tagName.toLowerCase();
     if (tag === "br") return "<br>";
@@ -2133,7 +2135,8 @@ function initThoughtsPage() {
     const editor = event.target.closest?.("[data-rich-editor]");
     if (!editor) return;
     event.preventDefault();
-    document.execCommand("insertText", false, event.clipboardData?.getData("text/plain") || "");
+    const text = event.clipboardData?.getData("text/plain") || "";
+    document.execCommand("insertHTML", false, escapeHtml(text).replace(/\r\n|\r|\n/g, "<br>"));
   });
 
   els.threadList.addEventListener("click", async (event) => {

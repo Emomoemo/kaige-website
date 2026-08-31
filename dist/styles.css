@@ -905,7 +905,10 @@ h3 {
 
 .auth-panel.is-logged-in .auth-tabs,
 .auth-panel.is-logged-in .auth-form,
-.auth-panel.is-logged-in .auth-note {
+.auth-panel.is-logged-in .auth-note,
+.auth-panel.is-auth-pending .auth-tabs,
+.auth-panel.is-auth-pending .auth-form,
+.auth-panel.is-auth-pending .auth-note {
   display: none;
 }
 
@@ -915,6 +918,10 @@ h3 {
   border: 1px solid var(--line);
   border-radius: 6px;
   background: var(--panel-soft);
+}
+
+.auth-panel.is-auth-pending .current-user {
+  color: var(--muted);
 }
 
 label {

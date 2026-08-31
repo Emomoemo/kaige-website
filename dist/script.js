@@ -119,6 +119,7 @@ const i18n = {
     expandText: "展开全文",
     collapseText: "收起全文",
     notLoggedIn: "未登录",
+    authChecking: "正在确认登录状态...",
     loginHint: "未登录也可以发帖和回复；昵称会显示为匿名用户。登录后可以点赞和删除自己的内容。",
     logout: "退出登录",
     like: "点赞",
@@ -249,6 +250,7 @@ const i18n = {
     expandText: "Read more",
     collapseText: "Show less",
     notLoggedIn: "Not logged in",
+    authChecking: "Checking sign-in...",
     loginHint: "You can post and reply without logging in; your name will appear as Anonymous User. Log in to like and delete your own content.",
     logout: "Logout",
     like: "Like",
@@ -1065,6 +1067,7 @@ function setStatus(message) {
 
 function renderCurrentUser() {
   if (!els.currentUser) return;
+  els.authPanel?.classList.remove("is-auth-pending");
   els.authPanel?.classList.toggle("is-logged-in", Boolean(state.currentUser));
   if (!state.currentUser) {
     els.currentUser.innerHTML = `<strong>${tr("notLoggedIn")}</strong><br><span>${tr("loginHint")}</span>`;
@@ -1594,6 +1597,7 @@ function clearHighlightedThoughtSoon() {
 }
 
 async function initializeStore() {
+  els.authPanel?.classList.add("is-auth-pending");
   try {
     const data = await apiStore.me();
     localStorage.removeItem(LOCAL_KEY);

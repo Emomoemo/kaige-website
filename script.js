@@ -1178,7 +1178,12 @@ function displayUsername(thought) {
 
 function renderThoughtMeta(thought) {
   const isThreadAuthor = thought.type === "question" && !thought.parentId;
-  const authorClass = isThreadAuthor ? "reply-author thread-author-highlight" : "reply-author";
+  const isAdminAuthor = thought.authorId === ADMIN_ACCOUNT.id;
+  const authorClass = [
+    "reply-author",
+    isThreadAuthor ? "thread-author-highlight" : "",
+    isThreadAuthor && isAdminAuthor ? "admin-author-highlight" : "",
+  ].filter(Boolean).join(" ");
   const author = `<span class="${authorClass}">@${escapeHtml(displayUsername(thought))}</span>`;
   const parent = thought.parentId ? state.threads.find((item) => item.id === thought.parentId) : null;
   const replyTarget = parent

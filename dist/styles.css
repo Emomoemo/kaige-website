@@ -27,6 +27,9 @@
   --admin-category-accent: #b6362f;
   --admin-category-ink: #ffffff;
   --admin-category-soft: #fff0ee;
+  --admin-gold: #b88718;
+  --admin-gold-ink: #3b2502;
+  --admin-gold-soft: #fff4cf;
   --thread-accent: #9a4f64;
   --thread-accent-ink: #ffffff;
   --thread-accent-soft: #fff3f5;
@@ -74,6 +77,9 @@ body[data-theme="dark"] {
   --admin-category-accent: #ff938b;
   --admin-category-ink: #1c0908;
   --admin-category-soft: #331817;
+  --admin-gold: #ffd36a;
+  --admin-gold-ink: #2b1a02;
+  --admin-gold-soft: #3b2a10;
   --thread-accent: #f0a6b7;
   --thread-accent-ink: #1a0f13;
   --thread-accent-soft: #2a1a20;
@@ -1846,6 +1852,40 @@ textarea {
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--thread-accent) 14%, transparent);
 }
 
+.admin-author-highlight {
+  border-color: color-mix(in srgb, var(--admin-gold) 72%, var(--line));
+  color: var(--admin-gold-ink);
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.55), transparent 34%),
+    linear-gradient(90deg, color-mix(in srgb, var(--admin-gold-soft) 92%, var(--panel)), color-mix(in srgb, var(--admin-gold) 30%, var(--panel)) 48%, color-mix(in srgb, var(--admin-gold-soft) 82%, var(--panel)));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.52),
+    0 8px 20px color-mix(in srgb, var(--admin-gold) 18%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--admin-gold) 18%, transparent);
+  text-shadow: 0 1px 0 color-mix(in srgb, #ffffff 44%, transparent);
+}
+
+.admin-author-highlight::after {
+  width: 7px;
+  height: 7px;
+  background: radial-gradient(circle, #fff7cf 0 20%, var(--admin-gold) 58%, color-mix(in srgb, var(--admin-gold-ink) 38%, var(--admin-gold)) 100%);
+  box-shadow:
+    0 0 0 3px color-mix(in srgb, var(--admin-gold) 18%, transparent),
+    0 0 14px color-mix(in srgb, var(--admin-gold) 54%, transparent);
+}
+
+body[data-theme="dark"] .admin-author-highlight {
+  color: var(--admin-gold);
+  background:
+    linear-gradient(135deg, color-mix(in srgb, var(--admin-gold) 22%, transparent), transparent 36%),
+    linear-gradient(90deg, color-mix(in srgb, var(--admin-gold-soft) 88%, var(--panel)), color-mix(in srgb, var(--admin-gold) 22%, var(--panel)) 52%, color-mix(in srgb, var(--admin-gold-soft) 88%, var(--panel)));
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--admin-gold) 18%, transparent),
+    0 8px 22px color-mix(in srgb, var(--admin-gold) 18%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--admin-gold) 24%, transparent);
+  text-shadow: 0 0 10px color-mix(in srgb, var(--admin-gold) 28%, transparent);
+}
+
 .reply-label {
   display: inline-flex;
   align-items: center;
@@ -1915,9 +1955,15 @@ textarea {
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .summary-actions .thread-like-button:hover {
+  .summary-actions .thread-like-button:not(.active):hover {
     border-color: var(--accent);
-    background: color-mix(in srgb, var(--accent-action-bg) 72%, var(--panel));
+    background: color-mix(in srgb, var(--accent-action-bg) 82%, var(--accent) 18%);
+  }
+
+  .summary-actions .thread-like-button.active:hover {
+    color: var(--accent-ink);
+    border-color: var(--accent);
+    background: var(--accent);
   }
 
   .thread-open-button:hover {

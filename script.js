@@ -329,6 +329,7 @@ const state = {
   popularQuestionOrder: [],
   autoRefreshTimer: null,
   isAutoRefreshing: false,
+  thoughtsRefreshRequestId: 0,
   useLocalStore: false,
   lang: localStorage.getItem(LANG_KEY) || "zh",
   theme: localStorage.getItem(THEME_KEY) || "light",
@@ -1680,13 +1681,20 @@ function renderCommentPagination(totalPages) {
 
 async function refreshThoughts(options = {}) {
   const shouldRender = options.render !== false;
+  const requestId = ++state.thoughtsRefreshRequestId;
   const data = await store().listThoughts();
+  if (requestId !== state.thoughtsRefreshRequestId) return false;
   state.threads = data.thoughts || [];
   if (state.currentThreadId && state.highlightedId) {
     if (state.highlightedId !== state.currentThreadId) state.commentsExpanded = true;
     setCommentPage(pageForComment(state.currentThreadId, state.highlightedId));
   }
   if (shouldRender) renderThreads();
+  return true;
+}
+
+function invalidateThoughtRefreshes() {
+  state.thoughtsRefreshRequestId += 1;
 }
 
 function scrollToHighlightedThought() {
@@ -2398,6 +2406,7 @@ function initThoughtsPage() {
       const formData = new FormData(editForm);
       await withButtonLock(event.submitter, async () => {
         try {
+          invalidateThoughtRefreshes();
           const data = await store().updateThought(editForm.dataset.id, {
             title: formData.get("title"),
             body: formData.get("body"),

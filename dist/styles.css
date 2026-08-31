@@ -1582,6 +1582,43 @@ textarea {
   gap: 8px;
 }
 
+.summary-actions .thread-like-button {
+  border-color: color-mix(in srgb, var(--accent) 34%, var(--line));
+  color: var(--accent);
+  background:
+    linear-gradient(135deg, color-mix(in srgb, var(--accent-soft) 64%, transparent), transparent 72%),
+    var(--panel);
+  transition: border-color 0.18s ease, background 0.18s ease, color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.summary-actions .thread-like-button.active {
+  color: var(--accent-ink);
+  border-color: var(--accent);
+  background: var(--accent);
+  box-shadow: 0 8px 18px color-mix(in srgb, var(--accent) 18%, transparent);
+}
+
+.thread-open-button {
+  position: relative;
+  overflow: hidden;
+  border-color: color-mix(in srgb, var(--thread-accent) 62%, var(--line));
+  color: var(--thread-accent-ink);
+  background:
+    linear-gradient(135deg, var(--thread-accent), color-mix(in srgb, var(--thread-accent) 76%, var(--accent)));
+  box-shadow: 0 10px 22px color-mix(in srgb, var(--thread-accent) 18%, transparent);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+}
+
+.thread-open-button::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(120deg, transparent 0 34%, rgba(255, 255, 255, 0.34) 46%, transparent 58% 100%);
+  transform: translateX(-120%);
+  transition: transform 0.36s ease;
+  pointer-events: none;
+}
+
 .comment-section {
   display: grid;
   gap: 14px;
@@ -1779,6 +1816,34 @@ textarea {
   font-weight: 400;
 }
 
+.thread-author-highlight {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 3px 10px 4px;
+  border: 1px solid color-mix(in srgb, var(--thread-accent) 42%, var(--line));
+  border-radius: 999px;
+  color: color-mix(in srgb, var(--thread-accent) 76%, var(--ink));
+  background:
+    radial-gradient(circle at 16% 18%, color-mix(in srgb, var(--thread-accent) 18%, transparent), transparent 34%),
+    color-mix(in srgb, var(--panel) 72%, var(--thread-accent-soft));
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--panel) 72%, transparent),
+    0 8px 18px color-mix(in srgb, var(--thread-accent) 12%, transparent);
+  font-weight: 850;
+}
+
+.thread-author-highlight::after {
+  content: "";
+  width: 5px;
+  height: 5px;
+  margin-left: 7px;
+  border-radius: 999px;
+  background: var(--thread-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--thread-accent) 14%, transparent);
+}
+
 .reply-label {
   display: inline-flex;
   align-items: center;
@@ -1845,6 +1910,30 @@ textarea {
 .reply-actions button:hover {
   border-color: var(--accent);
   background: color-mix(in srgb, var(--accent-action-bg) 72%, var(--panel));
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .summary-actions .thread-like-button:hover {
+    transform: translateY(-1px);
+    border-color: var(--accent);
+    background: color-mix(in srgb, var(--accent-action-bg) 72%, var(--panel));
+    box-shadow: 0 9px 18px color-mix(in srgb, var(--accent) 13%, transparent);
+  }
+
+  .thread-open-button:hover {
+    transform: translateY(-2px);
+    filter: saturate(1.06);
+    box-shadow: 0 14px 26px color-mix(in srgb, var(--thread-accent) 22%, transparent);
+  }
+
+  .thread-open-button:hover::before {
+    transform: translateX(120%);
+  }
+}
+
+.thread-open-button:active,
+.summary-actions .thread-like-button:active {
+  transform: translateY(0) scale(0.98);
 }
 
 button:disabled {

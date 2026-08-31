@@ -1177,7 +1177,9 @@ function displayUsername(thought) {
 }
 
 function renderThoughtMeta(thought) {
-  const author = `<span class="reply-author">@${escapeHtml(displayUsername(thought))}</span>`;
+  const isThreadAuthor = thought.type === "question" && !thought.parentId;
+  const authorClass = isThreadAuthor ? "reply-author thread-author-highlight" : "reply-author";
+  const author = `<span class="${authorClass}">@${escapeHtml(displayUsername(thought))}</span>`;
   const parent = thought.parentId ? state.threads.find((item) => item.id === thought.parentId) : null;
   const replyTarget = parent
     ? ` <span class="reply-label">回复</span> <span class="reply-target">@${escapeHtml(displayUsername(parent))}</span>`
@@ -1458,6 +1460,12 @@ function renderThreadSummary(question) {
         ${tr("edit")}
       </button>`
     : "";
+  const liked = isLiked(question);
+  const summaryLikeButton = `
+    <button class="button ghost thread-like-button ${liked ? "active" : ""}" type="button" data-action="like" data-id="${question.id}">
+      ${liked ? tr("liked") : tr("like")} · ${(question.likes || []).length}
+    </button>
+  `;
   const adminDeleteButton = adminMode()
     ? `<button class="button ghost delete-button" type="button" data-action="admin-delete" data-id="${question.id}">
         ${tr("adminDelete")}
@@ -1482,11 +1490,12 @@ function renderThreadSummary(question) {
       <div class="thread-summary-footer">
         <span>${formatThreadStats(question)}</span>
         <div class="summary-actions">
+          ${summaryLikeButton}
           ${state.editingThoughtId === question.id ? "" : ownerEditButton}
           ${ownerDeleteButton}
           ${adminDeleteButton}
           ${adminPinButton}
-          <a class="button ghost" href="thread.html?id=${encodeURIComponent(question.id)}">${tr("openThread")}</a>
+          <a class="button ghost thread-open-button" href="thread.html?id=${encodeURIComponent(question.id)}">${tr("openThread")}</a>
         </div>
       </div>
     </article>

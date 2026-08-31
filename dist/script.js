@@ -1920,6 +1920,23 @@ function insertEditorLineBreak(editor) {
   editor.dispatchEvent(new Event("input", { bubbles: true }));
 }
 
+function insertEditorText(editor, text) {
+  const selection = window.getSelection();
+  if (!selection?.rangeCount) return;
+  const range = selection.getRangeAt(0);
+  if (!editor.contains(range.commonAncestorContainer)) return;
+  editor.focus();
+  range.deleteContents();
+  const textNode = document.createTextNode(text);
+  range.insertNode(textNode);
+  const caretRange = document.createRange();
+  caretRange.setStartAfter(textNode);
+  caretRange.collapse(true);
+  selection.removeAllRanges();
+  selection.addRange(caretRange);
+  editor.dispatchEvent(new Event("input", { bubbles: true }));
+}
+
 function syncRichEditors(form) {
   form?.querySelectorAll("[data-rich-editor]").forEach((editor) => {
     const source = editor.closest("label, form")?.querySelector("[data-rich-source]");
@@ -2171,9 +2188,16 @@ function initThoughtsPage() {
 
   document.addEventListener("keydown", (event) => {
     const editor = event.target.closest?.("[data-rich-editor]");
-    if (!editor || event.key !== "Enter") return;
-    event.preventDefault();
-    insertEditorLineBreak(editor);
+    if (!editor) return;
+    if (event.key === "Enter") {
+      event.preventDefault();
+      insertEditorLineBreak(editor);
+      return;
+    }
+    if (event.key === "Tab" && !event.shiftKey) {
+      event.preventDefault();
+      insertEditorText(editor, "    ");
+    }
   });
 
   document.addEventListener("paste", (event) => {

@@ -64,7 +64,7 @@ function normalizeThreadCategory(category) {
 async function hashPassword(password, salt) {
   const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveBits"]);
   const buffer = await crypto.subtle.deriveBits(
-    { name: "PBKDF2", salt: new TextEncoder().encode(salt), iterations: 120000, hash: "SHA-256" },
+    { name: "PBKDF2", salt: new TextEncoder().encode(salt), iterations: 100000, hash: "SHA-256" },
     key,
     256
   );
@@ -200,13 +200,17 @@ async function login(request, env) {
   const account = adminAccount(env);
   if (!(await enforceRateLimit(request, env, "login", 8, 60 * 1000))) return json({ error: "操作太频繁了，请稍后再试。" }, 429);
   const body = await request.json().catch(() => ({}));
-  const usernameKey = normalizeUsername(body.username).toLowerCase();
-  const user = await env.DB.prepare("SELECT id, username, password_salt, password_hash, banned FROM users WHERE username_key = ?").bind(usernameKey).first();
+  const loginUsernameKey = normalizeUsername(body.username).toLowerCase();
+  const user = await env.DB.prepare("SELECT id, username, password_salt, password_hash, banned FROM users WHERE username_key = ?").bind(loginUsernameKey).first();
   if (!user) return json({ error: "用户名或密码不正确。" }, 401);
   if (user.banned) return json({ error: "您已被封禁，请联系管理员。" }, 403);
   const passwordHash = await hashPassword(String(body.password || ""), user.password_salt);
   if (passwordHash !== user.password_hash) return json({ error: "用户名或密码不正确。" }, 401);
-  return json({ user: { id: user.id, username: user.username, isAdmin: usernameKey(user.username) === account.usernameKey } }, 200, { "Set-Cookie": await createSession(env, user) });
+  return json(
+    { user: { id: user.id, username: user.username, isAdmin: loginUsernameKey === account.usernameKey } },
+    200,
+    { "Set-Cookie": await createSession(env, user) }
+  );
 }
 
 async function listThoughts(request, env) {

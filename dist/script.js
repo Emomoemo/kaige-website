@@ -326,6 +326,7 @@ const state = {
   replyDrafts: new Map(),
   shouldCloseReplyOnClick: false,
   editingThoughtId: "",
+  popularQuestionOrder: [],
   autoRefreshTimer: null,
   isAutoRefreshing: false,
   useLocalStore: false,
@@ -1317,15 +1318,30 @@ function compareQuestions(a, b) {
   return new Date(b.createdAt) - new Date(a.createdAt);
 }
 
+function resetPopularQuestionOrder() {
+  state.popularQuestionOrder = [];
+}
+
+function stablePopularQuestions(questions) {
+  const sorted = [...questions].sort(compareQuestions);
+  const currentIds = new Set(sorted.map((question) => question.id));
+  const keptIds = state.popularQuestionOrder.filter((id) => currentIds.has(id));
+  const newIds = sorted.map((question) => question.id).filter((id) => !keptIds.includes(id));
+  state.popularQuestionOrder = keptIds.length ? [...keptIds, ...newIds] : sorted.map((question) => question.id);
+  const order = new Map(state.popularQuestionOrder.map((id, index) => [id, index]));
+  return [...questions].sort((a, b) => (order.get(a.id) ?? Number.MAX_SAFE_INTEGER) - (order.get(b.id) ?? Number.MAX_SAFE_INTEGER));
+}
+
 function listPageQuestions() {
-  return state.threads
+  const questions = state.threads
     .filter((item) => item.type === "question" && !item.parentId)
     .filter((question) => {
       const category = threadCategory(question);
       if (!state.threadCategoryFilter) return true;
       return category === state.threadCategoryFilter;
-    })
-    .sort(compareQuestions);
+    });
+  if (state.threadSort === "popular") return stablePopularQuestions(questions);
+  return questions.sort(compareQuestions);
 }
 
 function renderThreadSortControls() {
@@ -2043,6 +2059,7 @@ function initThoughtsPage() {
         });
         state.recentThoughtId = data.thought?.id || "";
         state.threadCategoryFilter = "";
+        resetPopularQuestionOrder();
         localStorage.removeItem(THREAD_CATEGORY_FILTER_KEY);
         els.postForm.reset();
         els.postForm.querySelector("[data-rich-editor]").innerHTML = "";
@@ -2154,6 +2171,7 @@ function initThoughtsPage() {
         }
         if (action === "filter-category") {
           state.threadCategoryFilter = normalizeThreadCategory(button.dataset.category);
+          resetPopularQuestionOrder();
           if (state.threadCategoryFilter) {
             localStorage.setItem(THREAD_CATEGORY_FILTER_KEY, state.threadCategoryFilter);
           } else {
@@ -2165,6 +2183,7 @@ function initThoughtsPage() {
         }
         if (action === "clear-category-filter") {
           state.threadCategoryFilter = "";
+          resetPopularQuestionOrder();
           localStorage.removeItem(THREAD_CATEGORY_FILTER_KEY);
           state.threadListVisible = THREAD_LIST_PAGE_SIZE;
           renderThreads();
@@ -2172,6 +2191,7 @@ function initThoughtsPage() {
         }
         if (action === "sort-threads") {
           state.threadSort = button.dataset.sort === "newest" ? "newest" : "popular";
+          resetPopularQuestionOrder();
           localStorage.setItem(THREAD_SORT_KEY, state.threadSort);
           state.threadListVisible = THREAD_LIST_PAGE_SIZE;
           renderThreads();

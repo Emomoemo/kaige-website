@@ -1758,7 +1758,7 @@ textarea {
 }
 
 .thread-card.is-new {
-  animation: new-card-in 0.72s ease;
+  animation: new-card-in 1.05s cubic-bezier(0.2, 0.72, 0.24, 1) both;
 }
 
 .thread-card.reply {
@@ -2285,17 +2285,24 @@ button:disabled {
 @keyframes new-card-in {
   0% {
     opacity: 0;
-    transform: translateY(10px);
-    border-color: color-mix(in srgb, var(--search-glow-edge) 62%, var(--card-border-rest));
-    border-left-color: color-mix(in srgb, var(--search-glow-edge) 68%, var(--card-left-border-rest));
+    transform: translateY(12px);
+    border-color: color-mix(in srgb, var(--search-glow-edge) 54%, var(--card-border-rest));
+    border-left-color: color-mix(in srgb, var(--search-glow-edge) 58%, var(--card-left-border-rest));
     box-shadow: 0 0 0 0 color-mix(in srgb, var(--search-glow-edge) 0%, transparent);
   }
   45% {
     opacity: 1;
     transform: translateY(0);
-    border-color: color-mix(in srgb, var(--search-glow-edge) 46%, var(--card-border-rest));
-    border-left-color: color-mix(in srgb, var(--search-glow-edge) 54%, var(--card-left-border-rest));
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--search-glow-edge) 14%, transparent);
+    border-color: color-mix(in srgb, var(--search-glow-edge) 38%, var(--card-border-rest));
+    border-left-color: color-mix(in srgb, var(--search-glow-edge) 46%, var(--card-left-border-rest));
+    box-shadow:
+      0 0 0 3px color-mix(in srgb, var(--search-glow-edge) 10%, transparent),
+      0 12px 28px color-mix(in srgb, var(--search-glow-edge) 9%, transparent);
+  }
+  72% {
+    border-color: color-mix(in srgb, var(--search-glow-edge) 18%, var(--card-border-rest));
+    border-left-color: color-mix(in srgb, var(--search-glow-edge) 24%, var(--card-left-border-rest));
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--search-glow-edge) 5%, transparent);
   }
   100% {
     opacity: 1;

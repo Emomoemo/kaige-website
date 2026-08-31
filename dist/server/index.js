@@ -26,7 +26,13 @@ function adminAccount(env = {}) {
 function json(data, status = 200, headers = {}) {
   return new Response(JSON.stringify(data), {
     status,
-    headers: { "Content-Type": "application/json; charset=utf-8", ...headers },
+    headers: {
+      "Content-Type": "application/json; charset=utf-8",
+      "Cache-Control": "no-store, no-cache, must-revalidate",
+      Pragma: "no-cache",
+      Expires: "0",
+      ...headers,
+    },
   });
 }
 
@@ -246,6 +252,27 @@ async function listThoughts(request, env) {
   });
 }
 
+async function thoughtById(env, id) {
+  const row = await env.DB.prepare(
+    "SELECT thoughts.id, thoughts.parent_id AS parentId, thoughts.type, thoughts.title, thoughts.body, thoughts.category, thoughts.author_id AS authorId, users.username, thoughts.pinned, thoughts.created_at AS createdAt, GROUP_CONCAT(thought_likes.user_id) AS likeUsers FROM thoughts JOIN users ON users.id = thoughts.author_id LEFT JOIN thought_likes ON thought_likes.thought_id = thoughts.id WHERE thoughts.id = ? AND thoughts.deleted = 0 GROUP BY thoughts.id"
+  ).bind(id).first();
+  if (!row) return null;
+  return {
+    id: row.id,
+    parentId: row.parentId,
+    type: row.type,
+    title: row.title,
+    body: row.body,
+    category: normalizeThreadCategory(row.category) || "general",
+    authorId: row.authorId,
+    username: row.username,
+    isAnonymous: row.authorId === "anonymous-user",
+    pinned: Boolean(row.pinned),
+    createdAt: row.createdAt,
+    likes: row.likeUsers ? row.likeUsers.split(",") : [],
+  };
+}
+
 async function createThought(request, env) {
   let user = await currentUser(request, env);
   if (!user) user = await ensureAnonymousUser(env);
@@ -373,10 +400,10 @@ async function updateThought(request, env, id) {
     if (!category) return json({ error: "请选择一个分类。" }, 400);
     if (category === ADMIN_THREAD_CATEGORY && !user.isAdmin) return json({ error: "只有管理员可以发布管理员标签。" }, 403);
     await env.DB.prepare("UPDATE thoughts SET title = ?, body = ?, category = ? WHERE id = ?").bind(title, content, category, id).run();
-    return json({ ok: true });
+    return json({ ok: true, thought: await thoughtById(env, id) });
   }
   await env.DB.prepare("UPDATE thoughts SET body = ? WHERE id = ?").bind(content, id).run();
-  return json({ ok: true });
+  return json({ ok: true, thought: await thoughtById(env, id) });
 }
 
 async function listReports(request, env) {

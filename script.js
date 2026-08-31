@@ -757,6 +757,7 @@ function anonymousAuthor() {
 async function api(path, options = {}) {
   const response = await fetch(`${API_BASE}${path}`, {
     credentials: "include",
+    cache: "no-store",
     headers: { "Content-Type": "application/json", ...(options.headers || {}) },
     ...options,
   });
@@ -893,7 +894,7 @@ const localStore = {
       thought.category = category;
     }
     writeLocal(db);
-    return { ok: true };
+    return { ok: true, thought };
   },
   async reportThought(id, reason) {
     const db = readLocal();
@@ -2373,14 +2374,18 @@ function initThoughtsPage() {
       const formData = new FormData(editForm);
       await withButtonLock(event.submitter, async () => {
         try {
-          await store().updateThought(editForm.dataset.id, {
+          const data = await store().updateThought(editForm.dataset.id, {
             title: formData.get("title"),
             body: formData.get("body"),
             category: formData.get("category"),
           });
+          if (data.thought) {
+            state.threads = state.threads.map((thought) => (thought.id === data.thought.id ? data.thought : thought));
+          }
           state.editingThoughtId = "";
           showToast(tr("editSaved"), "success");
-          await refreshThoughts();
+          await refreshThoughts({ render: false });
+          renderThreads();
         } catch (error) {
           animateFeedback(editForm, "feedback-error");
           showError(error);
